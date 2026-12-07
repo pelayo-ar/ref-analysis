@@ -2,7 +2,13 @@
 
 **Proyecto:** Ref Analysis
 **Versión documental:** 0.2
-**Estado:** Fase 2 en curso. Incremento 1 (dominio de `Core`) escrito, **pendiente de compilación y pruebas en el entorno Windows del usuario**.
+**Estado:** Fase 2 en curso. Incremento 1 (dominio) compilado y probado en Windows. Incremento 2 (persistencia) en curso.
+
+## Verificación
+
+- Fase 0: compilación y prueba de plantilla correctas.
+- Incremento 1 (dominio): `dotnet build` y `dotnet test` sin errores, según comunicó el usuario.
+- Incremento 2 (persistencia): pendiente de verificar.
 
 ## Entorno confirmado por el usuario
 
