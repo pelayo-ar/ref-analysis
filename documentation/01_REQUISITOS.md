@@ -91,11 +91,11 @@ Datos previstos:
 
 Datos de acción:
 - Minuto y segundo de la acción.
-- Árbitro que toma la decisión.
-- Árbitro implicado en la acción.
 - Tipo de decisión.
 - Valoración del analista.
 - Comentarios y observaciones.
+
+Ningún campo de partido es obligatorio. Los árbitros del partido se nombran solo si se conocen. La acción no registra qué árbitro decidió. Las etiquetas podrán generar el nombre del fichero (ver sección 8).
 
 Debe estudiarse una entidad Partido independiente para evitar repetir datos comunes en cada clip. Un clip puede pertenecer a un partido; la acción concreta y su marca temporal pertenecen al clip. Si un vídeo contiene un partido completo con muchas acciones, el diseño deberá aclarar si cada acción se registra como un clip lógico o como un intervalo dentro del vídeo original.
 

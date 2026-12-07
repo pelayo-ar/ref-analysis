@@ -47,8 +47,8 @@ Este documento registra decisiones acordadas y propuestas pendientes. Actualizar
 ## Decisiones pendientes
 
 ### ADR-009 — Unidad de análisis
-- Estado: pendiente.
-- Pregunta: ¿un clip es siempre un archivo independiente o puede ser un intervalo de un vídeo largo?
+- Estado: aceptada para el MVP.
+- Decisión: un archivo de vídeo equivale a un clip y a una acción. Los intervalos dentro de un vídeo largo quedan fuera del MVP.
 - Impacto: modelo de datos, reproductor, exportación y colecciones.
 
 ### ADR-010 — Formato de intercambio
@@ -57,9 +57,10 @@ Este documento registra decisiones acordadas y propuestas pendientes. Actualizar
 - Impacto: experiencia de importación/exportación y compatibilidad.
 
 ### ADR-011 — Ubicación de datos
-- Estado: pendiente.
-- Alternativas: `%LOCALAPPDATA%` o `%APPDATA%`.
-- Impacto: roaming, copias de seguridad y perfiles Windows.
+- Estado: aceptada.
+- Decisión: `%LOCALAPPDATA%\RefAnalysis`.
+- Motivo: una base SQLite no se sincroniza bien con el perfil móvil (roaming) de Windows.
+- Impacto: copias de seguridad y perfiles Windows.
 
 ### ADR-012 — Asociación manual con huella diferente
 - Estado: pendiente.
@@ -72,6 +73,19 @@ Este documento registra decisiones acordadas y propuestas pendientes. Actualizar
 - Pendiente: decidir si las personales se exportan/importan.
 
 ### ADR-014 — Entidad Action separada
-- Estado: pendiente.
-- Pregunta: ¿cada archivo contiene una acción o un partido/vídeo puede contener múltiples acciones?
+- Estado: aceptada para el MVP (no se crea entidad Action).
+- Decisión: cada archivo contiene una sola acción; sus datos viven en el clip. Se revisará si un vídeo puede contener varias acciones.
 - Impacto: estructura del dominio y consultas.
+
+### ADR-015 — Árbitros en el partido, no en la acción
+- Estado: aceptada.
+- Decisión: los árbitros se nombran en el partido si se conocen. La acción no registra qué árbitro decidió.
+- Pendiente: definir qué son los «cambios de árbitro opcionales».
+
+### ADR-016 — Campos de partido opcionales
+- Estado: aceptada.
+- Decisión: ningún campo de partido es obligatorio. Las etiquetas generarán el nombre del fichero (fase de plantillas).
+
+### ADR-017 — Nombres de dominio en español
+- Estado: aceptada.
+- Decisión: las clases de dominio usan nombres en español según `CLAUDE.md`. Este documento y `03_MODELO_DATOS.md` usan nombres en inglés como referencia conceptual.

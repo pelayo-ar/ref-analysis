@@ -14,6 +14,8 @@ Este documento es una propuesta para debatir, no un esquema definitivo. Claude d
 
 ## 2. Entidades candidatas
 
+Nota de implementación: en el código las entidades usan nombres en español (`Clip`, `Partido`, `Equipo`, `Categoria`, `Competicion`, `Federacion`, `Arbitro`), según `CLAUDE.md`. Los nombres de este documento se mantienen como referencia conceptual.
+
 ### VideoClip
 Representa el archivo de vídeo que se analiza o un clip exportado. Campos orientativos:
 - Id (UUID).
@@ -41,9 +43,11 @@ Representa un partido:
 - CompetitionId.
 - MatchDate.
 - MatchdayOrRound.
-- Referee1Id.
-- Referee2Id.
-- Notes opcionales.
+- Referee1Id opcional.
+- Referee2Id opcional.
+- Notes opcional.
+
+Ningún campo es obligatorio. Invariantes: si ambos equipos están informados, deben ser distintos; si ambos árbitros están informados, deben ser distintos.
 
 Un partido puede tener varios clips. Debe validarse si un clip puede referenciar más de un partido; inicialmente se propone uno.
 
@@ -52,8 +56,6 @@ Debe decidirse si los datos de acción se guardan directamente en VideoClip o en
 - Id.
 - VideoClipId.
 - StartTime / ActionMinute / ActionSecond.
-- DecisionRefereeId.
-- InvolvedRefereeId.
 - DecisionTypeId o referencia a etiqueta.
 - Assessment.
 - Comments.
@@ -174,7 +176,7 @@ Definir validación y serialización para cada tipo. No depender de conversiones
 
 1. ¿Clip = archivo, intervalo de un archivo o ambas cosas?
 2. ¿Se necesita una entidad Action separada?
-3. ¿Los datos de árbitros se asignan al partido, a cada acción o a ambos?
+3. Resuelto: los árbitros se asignan al partido, no a la acción. Pendiente: qué significan los «cambios de árbitro opcionales».
 4. ¿Cómo se almacenan atributos dinámicos con integridad referencial?
 5. ¿Los comentarios son un campo único o entradas múltiples?
 6. ¿Las categorías arbitrales tienen historial temporal?
