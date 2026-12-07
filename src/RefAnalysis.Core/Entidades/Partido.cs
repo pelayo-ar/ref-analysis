@@ -22,6 +22,11 @@ public class Partido
         Actualizar(datos);
     }
 
+    // Constructor para EF Core. Los valores llegan de la base de datos.
+    private Partido()
+    {
+    }
+
     public Guid Id { get; }
 
     public Guid? EquipoLocalId { get; private set; }

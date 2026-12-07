@@ -2,13 +2,19 @@
 
 **Proyecto:** Ref Analysis
 **Versión documental:** 0.2
-**Estado:** Fase 2 en curso. Incremento 1 (dominio) compilado y probado en Windows. Incremento 2 (persistencia) en curso.
+**Estado:** Fase 2 completada. Incrementos 1 (dominio) y 2 (persistencia EF Core + SQLite) implementados y verificados en Windows. Siguiente: incremento 3 (catálogos y administración).
 
 ## Verificación
 
 - Fase 0: compilación y prueba de plantilla correctas.
-- Incremento 1 (dominio): `dotnet build` y `dotnet test` sin errores, según comunicó el usuario.
-- Incremento 2 (persistencia): pendiente de verificar.
+- Incremento 1 (dominio): compilación y pruebas de dominio correctas.
+- Incremento 2 (persistencia): compilación, pruebas correctas, migración `InicialSchema` generada y aplicada a `%LOCALAPPDATA%\RefAnalysis\refanalysis.db`. Una segunda aplicación no realiza cambios.
+
+## Pendiente de revisar
+
+- Comprobar en la fase 8 que `Microsoft.EntityFrameworkCore.Design` no se incluye en la publicación.
+- La aplicación todavía no migra la base de datos al arrancar. Se hará con la composición de dependencias de la primera pantalla.
+- Eliminar `UnitTest1.cs` y `Core/Class1.cs` cuando haya pruebas suficientes.
 
 ## Entorno confirmado por el usuario
 
