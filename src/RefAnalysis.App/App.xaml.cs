@@ -1,13 +1,77 @@
-﻿using System.Configuration;
-using System.Data;
-using System.Windows;
+﻿using System.Windows;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using RefAnalysis.App.Administracion;
+using RefAnalysis.App.ViewModels;
+using RefAnalysis.Core.Contratos;
+using RefAnalysis.Core.Entidades;
+using RefAnalysis.Core.Servicios;
+using RefAnalysis.Infrastructure.Persistencia;
 
 namespace RefAnalysis.App;
 
 /// <summary>
-/// Interaction logic for App.xaml
+/// Raíz de la aplicación: prepara la base de datos y compone las dependencias antes de mostrar la ventana.
 /// </summary>
 public partial class App : Application
 {
-}
+    private ServiceProvider? _servicios;
 
+    protected override async void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+
+        try
+        {
+            // Migramos antes de crear la ventana, para que la interfaz nunca vea un esquema incompleto.
+            var ruta = BaseDatosRefAnalysis.PrepararRutaPorDefecto();
+            await BaseDatosRefAnalysis.MigrarAsync(ruta);
+
+            _servicios = ConfigurarServicios(ruta);
+            var ventana = _servicios.GetRequiredService<MainWindow>();
+            MainWindow = ventana;
+            ventana.Show();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                $"No se pudo preparar la base de datos local.\n\n{ex.Message}",
+                "Ref Analysis",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+            Shutdown(1);
+        }
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _servicios?.Dispose();
+        base.OnExit(e);
+    }
+
+    private static ServiceProvider ConfigurarServicios(string ruta)
+    {
+        var servicios = new ServiceCollection();
+
+        servicios.AddDbContextFactory<RefAnalysisDbContext>(opciones =>
+            opciones.UseSqlite($"Data Source={ruta}"));
+
+        servicios.AddSingleton(typeof(IRepositorioCatalogo<>), typeof(RepositorioCatalogo<>));
+        servicios.AddSingleton(typeof(ServicioCatalogo<>));
+
+        RegistrarCatalogo(servicios, "Equipos", nombre => new Equipo(nombre));
+        RegistrarCatalogo(servicios, "Categorías", nombre => new Categoria(nombre));
+        RegistrarCatalogo(servicios, "Competiciones", nombre => new Competicion(nombre));
+        RegistrarCatalogo(servicios, "Federaciones", nombre => new Federacion(nombre));
+
+        servicios.AddSingleton<MainWindowViewModel>();
+        servicios.AddSingleton<MainWindow>();
+
+        return servicios.BuildServiceProvider();
+    }
+
+    private static void RegistrarCatalogo<T>(IServiceCollection servicios, string clave, Func<string, T> crear)
+        where T : ElementoCatalogo =>
+        servicios.AddSingleton<IAdministradorCatalogo>(p => new AdministradorCatalogo<T>(
+            p.GetRequiredService<ServicioCatalogo<T>>(), clave, crear));
+}

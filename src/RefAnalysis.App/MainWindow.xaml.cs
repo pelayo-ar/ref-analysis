@@ -1,23 +1,16 @@
-﻿using System.Text;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
+﻿using System.Windows;
+using RefAnalysis.App.ViewModels;
 
 namespace RefAnalysis.App;
 
 /// <summary>
-/// Interaction logic for MainWindow.xaml
+/// Ventana principal. Solo enlaza su modelo de vista; la lógica está en MainWindowViewModel.
 /// </summary>
 public partial class MainWindow : Window
 {
-    public MainWindow()
+    public MainWindow(MainWindowViewModel modelo)
     {
         InitializeComponent();
+        DataContext = modelo;
     }
 }

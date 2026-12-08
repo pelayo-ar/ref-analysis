@@ -11,6 +11,14 @@ public abstract class CatalogoConfiguracion<T>(string tabla) : IEntityTypeConfig
     {
         builder.ToTable(tabla);
         builder.HasKey(e => e.Id);
-        builder.Property(e => e.Nombre).IsRequired().HasMaxLength(200);
+
+        // Sin distinguir mayúsculas: «Club» y «club» son el mismo elemento.
+        builder.Property(e => e.Nombre)
+            .IsRequired()
+            .HasMaxLength(200)
+            .UseCollation("NOCASE");
+
+        // El índice único cubre también los elementos desactivados.
+        builder.HasIndex(e => e.Nombre).IsUnique();
     }
 }

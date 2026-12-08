@@ -2,40 +2,36 @@
 
 > Generado automÃ¡ticamente. Vuelve a ejecutar ExportarContexto.ps1 para actualizarlo.
 
-- Fecha: 2026-12-07 22:46:10 +01:00
+- Fecha: 2026-12-08 10:17:19 +01:00
 - Rama: main
-- Ãšltimo commit: 019e96a doc: promts y documentacion preparada para la IA
-- Archivos incluidos: 20
-- TamaÃ±o incluido: 0.03 MB
+- Ãšltimo commit: ec50230 feat: add EF Core persistence with SQLite and initial migration
+- Archivos incluidos: 57
+- TamaÃ±o incluido: 0.14 MB
 
 ## Estado Git
 
 ```text
 ## main...origin/main
- D documentation/00_ESTADO_PROYECTO.md
- D documentation/01_REQUISITOS.md
- D documentation/02_ARQUITECTURA.md
- D documentation/03_MODELO_DATOS.md
- D documentation/04_INTERFAZ_Y_FLUJOS.md
- D documentation/05_INTERCAMBIO_DATOS.md
- D documentation/06_PLAN_DESARROLLO.md
- D documentation/07_DECISIONES_TECNICAS.md
- D documentation/08_GUIA_DESARROLLO.md
- D prompts/00_AUDITORIA_REPOSITORIO.md
- D prompts/01_REVISAR_ESPECIFICACION.md
- D prompts/02_INICIO_IMPLEMENTACION.md
- D prompts/PLANTILLA_TAREA.md
-?? prompts/PROMPT_APLICAR_RESULTADOS.md
-?? prompts/PROMPT_REVISION.md
-?? prompts/PROMPT_TRABAJO.md
-?? scripts/
 ```
 
 ## Ãndice de archivos
 
 ```text
 .gitignore
+documentation/00_ESTADO_PROYECTO.md
+documentation/01_REQUISITOS.md
+documentation/02_ARQUITECTURA.md
+documentation/03_MODELO_DATOS.md
+documentation/04_INTERFAZ_Y_FLUJOS.md
+documentation/05_INTERCAMBIO_DATOS.md
+documentation/06_PLAN_DESARROLLO.md
+documentation/07_DECISIONES_TECNICAS.md
+documentation/08_GUIA_DESARROLLO.md
 global.json
+prompts/00_AUDITORIA_REPOSITORIO.md
+prompts/01_REVISAR_ESPECIFICACION.md
+prompts/02_INICIO_IMPLEMENTACION.md
+prompts/PLANTILLA_TAREA.md
 prompts/PROMPT_APLICAR_RESULTADOS.md
 prompts/PROMPT_REVISION.md
 prompts/PROMPT_TRABAJO.md
@@ -49,9 +45,33 @@ src/RefAnalysis.App/MainWindow.xaml
 src/RefAnalysis.App/MainWindow.xaml.cs
 src/RefAnalysis.App/RefAnalysis.App.csproj
 src/RefAnalysis.Core/Class1.cs
+src/RefAnalysis.Core/Entidades/Arbitro.cs
+src/RefAnalysis.Core/Entidades/Categoria.cs
+src/RefAnalysis.Core/Entidades/Clip.cs
+src/RefAnalysis.Core/Entidades/Competicion.cs
+src/RefAnalysis.Core/Entidades/ElementoCatalogo.cs
+src/RefAnalysis.Core/Entidades/Equipo.cs
+src/RefAnalysis.Core/Entidades/Federacion.cs
+src/RefAnalysis.Core/Entidades/Partido.cs
+src/RefAnalysis.Core/Estados/EstadoClasificacion.cs
+src/RefAnalysis.Core/Estados/EstadoHuella.cs
 src/RefAnalysis.Core/RefAnalysis.Core.csproj
-src/RefAnalysis.Infrastructure/Class1.cs
+src/RefAnalysis.Infrastructure/CatalogoConfiguracion.cs
+src/RefAnalysis.Infrastructure/Persistencia/BaseDatosRefAnalysis.cs
+src/RefAnalysis.Infrastructure/Persistencia/CatalogosConfiguracion.cs
+src/RefAnalysis.Infrastructure/Persistencia/ClipConfiguracion.cs
+src/RefAnalysis.Infrastructure/Persistencia/Migraciones/20261207222322_InicialSchema.cs
+src/RefAnalysis.Infrastructure/Persistencia/Migraciones/20261207222322_InicialSchema.Designer.cs
+src/RefAnalysis.Infrastructure/Persistencia/Migraciones/RefAnalysisDbContextModelSnapshot.cs
+src/RefAnalysis.Infrastructure/Persistencia/PartidoConfiguracion.cs
+src/RefAnalysis.Infrastructure/Persistencia/RefAnalysisDbContext.cs
+src/RefAnalysis.Infrastructure/Persistencia/RefAnalysisDbContextFactory.cs
 src/RefAnalysis.Infrastructure/RefAnalysis.Infrastructure.csproj
+tests/RefAnalysis.Tests/Dominio/CatalogoTests.cs
+tests/RefAnalysis.Tests/Dominio/ClipTests.cs
+tests/RefAnalysis.Tests/Dominio/PartidoTests.cs
+tests/RefAnalysis.Tests/Persistencia/BaseDatosTemporal.cs
+tests/RefAnalysis.Tests/Persistencia/PersistenciaTests.cs
 tests/RefAnalysis.Tests/RefAnalysis.Tests.csproj
 tests/RefAnalysis.Tests/UnitTest1.cs
 ```
@@ -547,6 +567,1147 @@ $RECYCLE.BIN/
 
 ---
 
+## Archivo: `documentation/00_ESTADO_PROYECTO.md`
+
+``markdown
+# Estado del proyecto
+
+**Proyecto:** Ref Analysis
+**Versión documental:** 0.2
+**Estado:** Fase 2 completada. Incrementos 1 (dominio) y 2 (persistencia EF Core + SQLite) implementados y verificados en Windows. Siguiente: incremento 3 (catálogos y administración).
+
+## Verificación
+
+- Fase 0: compilación y prueba de plantilla correctas.
+- Incremento 1 (dominio): compilación y pruebas de dominio correctas.
+- Incremento 2 (persistencia): compilación, pruebas correctas, migración `InicialSchema` generada y aplicada a `%LOCALAPPDATA%\RefAnalysis\refanalysis.db`. Una segunda aplicación no realiza cambios.
+
+## Pendiente de revisar
+
+- Comprobar en la fase 8 que `Microsoft.EntityFrameworkCore.Design` no se incluye en la publicación.
+- La aplicación todavía no migra la base de datos al arrancar. Se hará con la composición de dependencias de la primera pantalla.
+- Eliminar `UnitTest1.cs` y `Core/Class1.cs` cuando haya pruebas suficientes.
+
+## Entorno confirmado por el usuario
+
+- Windows 11, x64.
+- Visual Studio Community 2026, versión 18.10.3.
+- .NET SDK 10.0.401.
+- MSBuild 18.9.11.
+- Runtime .NET 10.0.12.
+- `Microsoft.WindowsDesktop.App 10.0.12` instalado.
+- Plantilla WPF disponible (`dotnet new list wpf`).
+- Git 2.49.0.windows.1.
+- Proyecto dirigido a `net10.0` y aplicación WPF a `net10.0-windows`.
+
+## Solución
+
+Solución `RefAnalysis.sln` con:
+- `src/RefAnalysis.App` (WPF). Sin cambios en este incremento.
+- `src/RefAnalysis.Core` (biblioteca de clases). Dominio del incremento 1.
+- `src/RefAnalysis.Infrastructure` (biblioteca de clases). Sin cambios: `Class1.cs` vacío.
+- `tests/RefAnalysis.Tests` (xUnit). Pruebas del dominio en `Dominio/`.
+
+Se conserva `UnitTest1.cs`, la prueba de plantilla, pendiente de eliminar cuando haya pruebas reales suficientes. Se conserva `Core/Class1.cs` por la misma razón.
+
+## Decisiones confirmadas por el usuario
+
+- Unidad de análisis MVP: un archivo = un clip = una acción (ADR-009, ADR-014).
+- Árbitros: se nombran en el partido si se conocen; la acción no registra el árbitro que decide (ADR-015).
+- Ningún campo de partido es obligatorio; las etiquetas generarán el nombre del fichero (ADR-016).
+- Ubicación de datos: `%LOCALAPPDATA%\RefAnalysis` (ADR-011).
+- Atributos dinámicos con tabla de valores y clave externa explícita hacia el clip.
+- Nombres de dominio en español (ADR-017).
+- Pendientes sin bloquear el esquema: formato de intercambio (ADR-010), asociación manual con huella distinta (ADR-012), plantillas personales en exportación (ADR-013).
+
+## Incremento 1 de la fase 2 (dominio)
+
+Implementado en `RefAnalysis.Core`, sin dependencias externas:
+- Enumeraciones `EstadoClasificacion` (sin clasificar, clasificado, dudoso) y `EstadoHuella` (pendiente, calculando, calculado, error).
+- Base `ElementoCatalogo`: identificador UUID, nombre validado y normalizado, activación y desactivación lógica.
+- Catálogos `Equipo`, `Categoria`, `Competicion`, `Federacion` y `Arbitro` (con federación y categoría opcionales).
+- `Partido` con `DatosPartido`: todos los campos opcionales; equipos y árbitros distintos cuando ambos están informados.
+- `Clip`: identidad UUID, ruta y nombre originales, ruta y nombre actuales, huella SHA-256 validada, estados, partido opcional y fechas de creación y modificación. La fecha se recibe como parámetro para que las pruebas sean deterministas.
+
+Pruebas en `tests/RefAnalysis.Tests/Dominio/`: `ClipTests`, `PartidoTests` y `CatalogoTests`.
+
+**No incluido todavía:** EF Core, DbContext, migraciones, etiquetas, atributos, plantillas, reproductor e importación/exportación.
+
+## Verificación
+
+- Fase 0: compilación y prueba de plantilla correctas, según comunicó el usuario.
+- Incremento 1: **no verificado**. El código se escribió en un entorno sin SDK de .NET y sin acceso a NuGet, así que no se ha compilado ni ejecutado. Pendiente:
+
+```powershell
+dotnet build RefAnalysis.sln
+dotnet test RefAnalysis.sln
+```
+
+## GitHub
+
+Repositorio: https://github.com/pelayo-ar/ref-analysis
+
+HEAD remoto observado al preparar este incremento: `019e96a doc: promts y documentacion preparada para la IA`. El HEAD anterior anotado en la versión 0.1 de este documento (`ec99183`) no aparece en el clon superficial que se usó para la revisión.
+
+Rama de trabajo propuesta para este incremento: `feature/dominio-core`.
+
+## Próximo paso
+
+1. Compilar y ejecutar pruebas en Windows. Si falla algo, se corrige antes de avanzar.
+2. Aclarar qué son los «cambios de árbitro opcionales» (ADR-015).
+3. Incremento 2 de la fase 2: EF Core con SQLite, DbContext, configuraciones, migración inicial e inicialización de la base de datos en `%LOCALAPPDATA%\RefAnalysis`. Requiere aprobar los paquetes `Microsoft.EntityFrameworkCore.Sqlite` y, si procede, la herramienta `dotnet-ef`.
+````
+
+---
+
+## Archivo: `documentation/01_REQUISITOS.md`
+
+``markdown
+# Requisitos funcionales y no funcionales
+
+## 1. Objetivo
+
+Aplicación local de escritorio para analizar vídeos de partidos de balonmano. Un observador reproduce clips, registra acciones y decisiones arbitrales, clasifica con etiquetas y metadatos, y puede compartir el análisis con otros observadores.
+
+## 2. Usuarios y contexto
+
+- Una instalación está destinada inicialmente a un único usuario local.
+- Los vídeos se encuentran en el equipo o en unidades accesibles desde él.
+- Los usuarios finales pueden no tener conocimientos técnicos.
+- La interfaz y los mensajes deben estar en español.
+- La aplicación debe funcionar sin depender de un servidor web ni de servicios externos para las funciones esenciales.
+
+No se ha solicitado un sistema multiusuario, sincronización en la nube ni edición simultánea.
+
+## 3. Gestión y reproducción de vídeos
+
+### Requisitos
+1. Abrir un vídeo individual mediante el explorador de archivos.
+2. Seleccionar una carpeta y recorrer los vídeos que contiene.
+3. Mostrar una cola de vídeos y navegar al anterior/siguiente sin cerrar el reproductor.
+4. Mostrar el vídeo seleccionado y sus datos de análisis.
+5. Permitir dejar un vídeo pendiente y continuar con el siguiente.
+6. Permitir guardar una clasificación individual o guardar los cambios pendientes en lote.
+7. Facilitar cámara lenta y avance/retroceso fotograma a fotograma, dentro de las capacidades reales del motor multimedia.
+
+### Estados mínimos de clasificación
+- **Sin clasificar:** aún no se ha completado la valoración.
+- **Clasificado:** el observador considera que la clasificación está completada.
+- **Dudoso:** existe incertidumbre o se requiere revisión.
+
+No confundir estado de procesamiento con valoración de una decisión. Son conceptos relacionados, pero distintos: un clip puede estar clasificado y tener una valoración «dudosa».
+
+## 4. Etiquetas y jerarquía configurable
+
+- Un clip puede tener varias etiquetas simultáneas.
+- Las etiquetas se organizan en una jerarquía editable.
+- Ejemplos iniciales, no catálogo cerrado:
+  - Técnico: golpe franco, falta en ataque, 7 metros.
+  - Disciplinario: amonestación, exclusión, descalificación, informe, progresividad.
+  - Anotador-cronometrador.
+- El usuario administrador puede crear, renombrar, reordenar, mover y desactivar elementos desde la aplicación.
+- No utilizar `enum` para el catálogo de acciones/etiquetas.
+- Los identificadores internos de elementos configurables deben ser estables.
+
+Debe decidirse cómo tratar la eliminación de una etiqueta ya utilizada. Propuesta: desactivación lógica por defecto; no borrar registros históricos ni romper análisis previos.
+
+## 5. Atributos personalizados
+
+El sistema debe permitir definir atributos y asignarles un tipo:
+- Texto libre.
+- Número.
+- Fecha.
+- Lista desplegable (selección única).
+- Selección múltiple.
+- Booleano.
+- Valoración/decisión: correcta, incorrecta o dudosa.
+
+Debe poderse definir un conjunto de opciones para los tipos de selección. La posibilidad de permitir valores personalizados adicionales debe configurarse por atributo.
+
+Cada definición debe incluir, al menos, nombre, tipo, descripción opcional, obligatoriedad, estado activo y orden de presentación. Debe definirse si el atributo se aplica a clips, partidos, árbitros u otra entidad; no asumir que todos se aplican al clip.
+
+## 6. Catálogos de referencia
+
+Gestionar desde la aplicación:
+- Equipos.
+- Categorías.
+- Competiciones.
+- Federaciones territoriales.
+- Árbitros.
+
+Datos de árbitros:
+- Nombre y apellidos.
+- Federación territorial.
+- Categoría o nivel arbitral.
+
+Conviene permitir que un árbitro tenga más de una categoría o acreditación a lo largo del tiempo, pero el alcance exacto y el historial de cambios quedan pendientes de diseño.
+
+## 7. Metadatos de partido y de acción
+
+Datos previstos:
+- Equipo local.
+- Equipo visitante.
+- Categoría.
+- Competición.
+- Fecha del partido.
+- Jornada o ronda eliminatoria.
+- Árbitro 1.
+- Árbitro 2.
+
+Datos de acción:
+- Minuto y segundo de la acción.
+- Tipo de decisión.
+- Valoración del analista.
+- Comentarios y observaciones.
+
+Ningún campo de partido es obligatorio. Los árbitros del partido se nombran solo si se conocen. La acción no registra qué árbitro decidió. Las etiquetas podrán generar el nombre del fichero (ver sección 8).
+
+Debe estudiarse una entidad Partido independiente para evitar repetir datos comunes en cada clip. Un clip puede pertenecer a un partido; la acción concreta y su marca temporal pertenecen al clip. Si un vídeo contiene un partido completo con muchas acciones, el diseño deberá aclarar si cada acción se registra como un clip lógico o como un intervalo dentro del vídeo original.
+
+## 8. Plantillas de nombres
+
+- La aplicación debe permitir crear plantillas para renombrar vídeos.
+- El administrador puede definir plantillas comunes.
+- El observador puede crear plantillas propias.
+- El usuario elige una plantilla al renombrar.
+- La plantilla se compone de campos seleccionables, orden, separadores y texto fijo.
+- Ejemplos orientativos:
+
+```text
+{ARBITRO1}_{ARBITRO2}_{LOCAL}_{VISITANTE}_{ETIQUETA}.mp4
+{LOCAL}-{VISITANTE}_{CATEGORIA}_{JORNADA}_{MINUTO}-{SEGUNDO}.mp4
+```
+
+La sintaxis definitiva debe usar una lista blanca de marcadores admitidos. Nunca evaluar código arbitrario ni expresiones ejecutables.
+
+### Colisiones y reversión
+- Si existe el nombre de destino, añadir `_2`, `_3`, etc. antes de la extensión hasta encontrar un nombre libre.
+- Conservar el nombre y la ruta originales.
+- Mantener historial de renombrados.
+- Permitir revertir el último renombrado cuando el archivo de origen/destino siga disponible y no exista conflicto.
+
+## 9. Importación, exportación e intercambio
+
+Separar conceptualmente:
+
+### Configuración
+Incluye jerarquías de etiquetas, definiciones de atributos, opciones, catálogos y plantillas. Debe conservar identificadores estables y disponer de versión de esquema.
+
+### Análisis
+Incluye metadatos de partido, clips, etiquetas asignadas, valores de atributos, valoraciones, comentarios y otros datos del análisis.
+
+### Asociación del análisis con el vídeo
+No utilizar el nombre del archivo como identificador. Propuesta técnica:
+- UUID interno del clip.
+- Huella SHA-256 del contenido del vídeo.
+- Manifiesto exportable versionado.
+
+Se propone estudiar un paquete portable `.refanalysis` (ZIP con manifiesto y metadatos; incluir vídeo opcionalmente solo si el usuario lo decide) y/o un archivo sidecar. La elección final está pendiente.
+
+Al importar:
+- Si el vídeo coincide exactamente con la huella, asociar el análisis.
+- Si no coincide, no asignar el análisis automáticamente.
+- Si el vídeo fue transcodificado o editado, la huella puede cambiar; pedir intervención manual o volver a clasificar.
+- Nunca inferir etiquetas o metadatos a partir del nombre del vídeo.
+- Si solo se recibe el vídeo y no sus metadatos, el observador debe clasificarlo de nuevo.
+
+La importación de configuración debe contemplar versiones, elementos ya existentes, conflictos y duplicados. No sobrescribir silenciosamente configuraciones existentes.
+
+## 10. Búsqueda, estadísticas y formación
+
+Funcionalidades deseadas:
+- Buscar clips por etiquetas.
+- Filtrar por equipos, árbitros, competición y fecha.
+- Filtrar por valoración y estado.
+- Consultar estadísticas.
+- Exportar listados a CSV o Excel.
+- Crear colecciones de clips para sesiones de formación.
+- Añadir comentarios a clips.
+
+El alcance exacto de estadísticas y formato de colecciones debe definirse antes de implementar esas pantallas.
+
+## 11. Administración
+
+- Panel de administración accesible desde el menú.
+- No se requiere inicialmente autenticación, roles ni contraseña de administrador.
+- Desde el panel se gestionan etiquetas, atributos, catálogos y plantillas.
+- Los cambios de configuración no deben requerir recompilar la aplicación.
+
+## 12. Requisitos no funcionales
+
+- Windows 11 como objetivo inicial.
+- Instalador `.exe` con accesos directos.
+- Publicación autocontenida para que el observador no tenga que instalar .NET.
+- Los datos del usuario deben sobrevivir a actualizaciones y desinstalaciones normales, salvo elección expresa de borrado.
+- Interfaz clara, moderna, coherente y completamente en español.
+- La interfaz no debe bloquearse al calcular huellas de vídeos grandes ni al realizar operaciones largas.
+- Gestión robusta de errores de archivo, permisos, disco lleno, vídeos no compatibles y cierres inesperados.
+- Copias de seguridad y migraciones de base de datos.
+- Código modular y pruebas automatizadas para lógica crítica.
+
+## 13. Cuestiones pendientes de confirmar
+
+1. ¿Un registro de clip representa siempre un archivo de vídeo independiente o también puede representar un intervalo dentro de un vídeo largo?
+2. ¿Se guardará un único partido por vídeo o varios partidos/segmentos?
+3. ¿Las plantillas personales deben incluirse en exportaciones de configuración o ser estrictamente locales?
+4. ¿Qué formato final se prefiere para intercambiar análisis: paquete `.refanalysis`, sidecar JSON, o ambos?
+5. ¿Se permite importar metadatos aunque la huella no coincida, pero solicitando confirmación manual?
+6. ¿Qué campos de partido son obligatorios?
+7. ¿Qué estadísticas son prioritarias para la primera versión?
+8. ¿Se necesita un historial de árbitros y sus categorías por temporada?
+9. ¿Qué formatos de vídeo deben probarse como mínimo?
+10. ¿Cómo se gestionan vídeos movidos entre carpetas o discos externos?
+
+Estas preguntas no deben bloquear la creación del esqueleto técnico, pero sí deben resolverse antes de cerrar el diseño de datos y el flujo de intercambio.
+````
+
+---
+
+## Archivo: `documentation/02_ARQUITECTURA.md`
+
+``markdown
+# Arquitectura propuesta
+
+## 1. Enfoque
+
+Aplicación de escritorio WPF con separación por responsabilidades, MVVM y persistencia local SQLite. La arquitectura debe ser suficientemente modular para evolucionar sin introducir capas o patrones innecesarios.
+
+## 2. Proyectos
+
+### RefAnalysis.Core
+Contiene el dominio y los contratos independientes de infraestructura:
+- Entidades y objetos de valor.
+- Reglas de negocio.
+- Enumeraciones únicamente para conceptos realmente cerrados y técnicos (por ejemplo, tipo de atributo soportado o estado de importación), nunca para el catálogo dinámico de etiquetas.
+- Interfaces de repositorios y servicios cuando sean necesarias.
+- Validaciones de dominio.
+
+No debe depender de WPF, EF Core, SQLite ni LibVLCSharp.
+
+### RefAnalysis.Infrastructure
+Implementa:
+- DbContext y configuraciones de EF Core.
+- Repositorios/consultas.
+- Migraciones de EF Core.
+- Persistencia SQLite.
+- Cálculo de huellas SHA-256 y operaciones de archivos.
+- Serialización/importación/exportación.
+- Integración con LibVLCSharp si se decide mantenerla fuera de App.
+
+Depende de Core.
+
+### RefAnalysis.App
+Contiene:
+- Aplicación WPF.
+- Vistas XAML.
+- ViewModels.
+- Navegación y estado de interfaz.
+- Composición de dependencias e inicio de la aplicación.
+- Recursos, estilos y localización.
+- Integración visual del reproductor.
+
+Puede referenciar Core e Infrastructure para registrar las implementaciones en el contenedor DI. No debe colocar reglas de negocio complejas en code-behind.
+
+### RefAnalysis.Tests
+Pruebas unitarias y de integración. Separar pruebas de dominio de pruebas que necesiten SQLite o sistema de archivos.
+
+## 3. Dirección de dependencias
+
+```text
+RefAnalysis.App ───────────────> RefAnalysis.Core
+       │
+       └───────────────────────> RefAnalysis.Infrastructure
+                                      │
+                                      └────> RefAnalysis.Core
+
+RefAnalysis.Tests ─────────────> proyectos que pruebe
+```
+
+Core no conoce las implementaciones concretas. App actúa como raíz de composición y conecta interfaces con implementaciones.
+
+No introducir proyectos adicionales (por ejemplo, Shared, Contracts, Services o Common) sin una necesidad demostrada.
+
+## 4. MVVM
+
+- Las vistas XAML presentan información y enlazan propiedades/comandos.
+- Los ViewModels exponen estado y comandos para la interfaz.
+- Los servicios de aplicación coordinan operaciones.
+- El dominio conserva reglas que no deben depender de la interfaz.
+- El code-behind se limita a comportamientos específicos de vista que no encajen razonablemente en binding/commands, especialmente integración con controles multimedia.
+
+Usar CommunityToolkit.Mvvm cuando aporte valor. Evitar crear ViewModels gigantes o trasladar toda la lógica a ellos.
+
+## 5. Inyección de dependencias
+
+Registrar servicios y repositorios en un único punto de composición al iniciar la aplicación. Mantener el ciclo de vida de DbContext apropiado para una aplicación de escritorio: no compartir indefinidamente una instancia de contexto entre toda la aplicación. Diseñar unidades de trabajo/operaciones cortas y evitar contextos concurrentes.
+
+## 6. Persistencia
+
+- SQLite como base de datos local.
+- EF Core para mapeo, consultas y migraciones.
+- Aplicar restricciones, índices y relaciones explícitas.
+- No almacenar vídeos dentro de SQLite.
+- Guardar rutas y metadatos de archivo; la gestión de vídeos se mantiene en el sistema de archivos.
+- Separar ubicación de base de datos y datos del usuario del directorio de instalación.
+- Definir estrategia de migraciones y copias de seguridad antes de distribuir versiones.
+
+## 7. Reproductor
+
+Tecnología acordada: LibVLCSharp WPF y VideoLAN.LibVLC.Windows.
+
+Antes de implementar el reproductor:
+- Verificar compatibilidad de las versiones seleccionadas con el runtime y arquitectura de publicación.
+- Probar formatos habituales y archivos problemáticos.
+- Comprobar reproducción, pausa, búsqueda temporal, volumen, cámara lenta y avance fotograma a fotograma.
+- Confirmar qué operaciones de fotograma soporta de forma fiable la biblioteca y qué limitaciones tiene.
+- Liberar correctamente recursos multimedia al cambiar de vídeo o cerrar la aplicación.
+- No bloquear el hilo de interfaz al abrir o analizar vídeos.
+
+No prometer precisión de frame stepping sin validación práctica con los formatos y tasas de fotogramas objetivo.
+
+## 8. Operaciones asíncronas
+
+Operaciones potencialmente largas:
+- Enumerar carpetas extensas.
+- Calcular SHA-256 de archivos grandes.
+- Importar/exportar paquetes.
+- Consultar estadísticas amplias.
+- Copiar/mover vídeos.
+
+Deben ejecutarse de forma asíncrona con progreso y cancelación cuando sea razonable. La interfaz debe poder seguir respondiendo. No paralelizar operaciones de EF Core sobre la misma instancia de DbContext.
+
+## 9. Archivos y renombrado
+
+La base de datos y el sistema de archivos no comparten una transacción ACID. El renombrado debe diseñarse como operación coordinada:
+1. Validar plantilla y datos.
+2. Calcular el nombre candidato.
+3. Resolver colisiones.
+4. Comprobar origen y destino.
+5. Ejecutar el movimiento/renombrado.
+6. Actualizar persistencia e historial.
+7. Si falla la persistencia, intentar restaurar el archivo y registrar claramente cualquier error de compensación.
+
+Diseñar recuperación ante cierres inesperados y no ocultar inconsistencias.
+
+## 10. Distribución
+
+- Publicación autocontenida para Windows x64 inicialmente, salvo que el usuario solicite otra arquitectura.
+- Inno Setup para crear instalador.
+- Instalar binarios en la carpeta de aplicación.
+- Guardar base de datos, configuración y datos del usuario en una ubicación de datos de aplicación adecuada, por ejemplo `%LOCALAPPDATA%` o `%APPDATA%`, decisión pendiente según si se desea configuración roaming.
+- Las actualizaciones no deben sobrescribir la base de datos.
+- Probar instalación limpia, actualización, desinstalación y conservación de datos.
+
+## 11. Decisiones que requieren validación
+
+- Ubicación exacta de los datos (LocalAppData frente a Roaming).
+- Estrategia de backups y restauración.
+- Organización de servicios de aplicación y repositorios.
+- Alcance de integración de LibVLCSharp dentro de App o Infrastructure.
+- Arquitectura x64 exclusiva o soporte adicional.
+- Estrategia final de paquetes de intercambio.
+````
+
+---
+
+## Archivo: `documentation/03_MODELO_DATOS.md`
+
+``markdown
+# Modelo de datos — propuesta inicial
+
+Este documento es una propuesta para debatir, no un esquema definitivo. Claude debe validar relaciones y cardinalidades antes de crear entidades o migraciones.
+
+## 1. Principios
+
+- Usar claves primarias estables, preferiblemente UUID para entidades que puedan intercambiarse entre instalaciones.
+- No identificar etiquetas, árbitros ni clips por el texto visible.
+- Separar catálogos configurables de los valores asignados a cada clip.
+- Evitar duplicar información de partido en todos los clips.
+- Usar borrado lógico para elementos de catálogo que ya estén referenciados.
+- Definir restricciones e índices explícitos.
+- No almacenar el binario de vídeo en SQLite.
+
+## 2. Entidades candidatas
+
+Nota de implementación: en el código las entidades usan nombres en español (`Clip`, `Partido`, `Equipo`, `Categoria`, `Competicion`, `Federacion`, `Arbitro`), según `CLAUDE.md`. Los nombres de este documento se mantienen como referencia conceptual.
+
+### VideoClip
+Representa el archivo de vídeo que se analiza o un clip exportado. Campos orientativos:
+- Id (UUID).
+- MatchId opcional.
+- OriginalFileName.
+- OriginalPath.
+- CurrentFileName.
+- CurrentPath.
+- FileSizeBytes.
+- Duration.
+- ContentHashSha256 opcional.
+- HashStatus (pendiente, calculando, calculado, error).
+- ProcessingStatus (sin clasificar, clasificado, dudoso).
+- CreatedAt, UpdatedAt.
+- IsMissing / LastSeenAt si se necesita detectar archivos movidos.
+
+La identidad lógica interna (UUID) es distinta de la huella del archivo. Si el contenido cambia, el UUID puede mantenerse como registro histórico, pero debe actualizarse la huella solo tras una operación explícita y controlada.
+
+### Match
+Representa un partido:
+- Id.
+- HomeTeamId.
+- AwayTeamId.
+- CategoryId.
+- CompetitionId.
+- MatchDate.
+- MatchdayOrRound.
+- Referee1Id opcional.
+- Referee2Id opcional.
+- Notes opcional.
+
+Ningún campo es obligatorio. Invariantes: si ambos equipos están informados, deben ser distintos; si ambos árbitros están informados, deben ser distintos.
+
+Un partido puede tener varios clips. Debe validarse si un clip puede referenciar más de un partido; inicialmente se propone uno.
+
+### Action / ClipAnalysis
+Debe decidirse si los datos de acción se guardan directamente en VideoClip o en una entidad separada. Si un archivo puede contener varias acciones, se recomienda una entidad Action/Analysis:
+- Id.
+- VideoClipId.
+- StartTime / ActionMinute / ActionSecond.
+- DecisionTypeId o referencia a etiqueta.
+- Assessment.
+- Comments.
+
+Si cada archivo corresponde siempre a una única acción, puede bastar inicialmente con los campos en VideoClip. No introducir una entidad adicional hasta confirmar el flujo real.
+
+### TagNode
+Nodo configurable del árbol:
+- Id.
+- ParentId nullable.
+- Name.
+- Description.
+- SortOrder.
+- IsActive.
+- CreatedAt, UpdatedAt.
+
+Puede servir como grupo y como etiqueta terminal, o separar TagGroup y Tag. Elegir el diseño que simplifique consultas y validaciones. No codificar nombres de categorías en enums.
+
+### ClipTag
+Relación muchos-a-muchos entre clip/acción y etiqueta:
+- ClipId o ActionId.
+- TagId.
+- AssignedAt.
+
+### AttributeDefinition
+Definición de atributo dinámico:
+- Id.
+- Name.
+- Description.
+- DataType.
+- AppliesTo (clip, partido, árbitro u otro destino admitido).
+- IsRequired.
+- AllowCustomOptions.
+- SortOrder.
+- IsActive.
+
+### AttributeOption
+Opciones de atributos de selección:
+- Id.
+- AttributeDefinitionId.
+- Label.
+- Value estable.
+- SortOrder.
+- IsActive.
+
+### AttributeValue
+Valor de un atributo aplicado a una entidad:
+- Id.
+- AttributeDefinitionId.
+- TargetId y TargetType, o relaciones tipadas separadas.
+- Valor tipado o representación serializada validada.
+
+Evitar un diseño polimórfico sin integridad referencial si se puede resolver con tablas de valores específicas o una estrategia más segura. Seleccionar el diseño tras analizar consultas y migraciones.
+
+### Catalogues
+- Team.
+- Category.
+- Competition.
+- Federation.
+- Referee.
+- RefereeCategory / RefereeAccreditation si se confirma relación múltiple o historial.
+
+### RenameTemplate
+- Id.
+- Name.
+- Description.
+- TemplateDefinition (estructura serializada versionada, no código ejecutable).
+- OwnerScope (común o local).
+- IsActive.
+- CreatedAt, UpdatedAt.
+
+### RenameHistory
+- Id.
+- VideoClipId.
+- PreviousPath.
+- NewPath.
+- Timestamp.
+- TemplateId opcional.
+- Result/status.
+
+### Collection y CollectionItem
+Colecciones de clips para formación:
+- Collection: Id, Name, Description, CreatedAt.
+- CollectionItem: CollectionId, VideoClipId, SortOrder, Notes.
+
+### Comment
+Si se requieren comentarios múltiples:
+- Id.
+- VideoClipId/ActionId.
+- Text.
+- CreatedAt, UpdatedAt.
+- AuthorLabel opcional (sin crear autenticación).
+
+## 3. Valoración frente a estado
+
+Mantener conceptos separados:
+- Estado de procesamiento: sin clasificar, clasificado, dudoso.
+- Valoración de la decisión: correcta, incorrecta, dudosa (o el conjunto final que confirme el usuario).
+
+No reutilizar un mismo enum para ambos conceptos.
+
+## 4. Tipos de atributos
+
+La aplicación debe soportar texto, número, fecha, selección única, selección múltiple, booleano y valoración. Puede existir un enum técnico para los tipos de dato, ya que el conjunto de tipos de almacenamiento es cerrado; lo dinámico son las definiciones y sus opciones.
+
+Definir validación y serialización para cada tipo. No depender de conversiones implícitas culturales; guardar fechas y números en formatos normalizados y mostrar según configuración regional española.
+
+## 5. Índices y restricciones candidatas
+
+- Índice en `VideoClip.ContentHashSha256`.
+- Índices para `Match.MatchDate`, equipos, árbitros y competición.
+- Índice en `TagNode.ParentId`.
+- Restricción única en relaciones ClipTag/ActionTag.
+- Restricciones para evitar nombres duplicados dentro de un mismo catálogo cuando corresponda.
+- Integridad referencial para relaciones obligatorias.
+
+## 6. Cuestiones por cerrar
+
+1. ¿Clip = archivo, intervalo de un archivo o ambas cosas?
+2. ¿Se necesita una entidad Action separada?
+3. Resuelto: los árbitros se asignan al partido, no a la acción. Pendiente: qué significan los «cambios de árbitro opcionales».
+4. ¿Cómo se almacenan atributos dinámicos con integridad referencial?
+5. ¿Los comentarios son un campo único o entradas múltiples?
+6. ¿Las categorías arbitrales tienen historial temporal?
+7. ¿Se admiten clips repetidos con contenido idéntico en la biblioteca?
+8. ¿Qué se hace cuando desaparece o se mueve el archivo fuente?
+
+No generar migraciones definitivas hasta resolver las decisiones que condicionan el esquema.
+````
+
+---
+
+## Archivo: `documentation/04_INTERFAZ_Y_FLUJOS.md`
+
+``markdown
+# Interfaz y flujos de usuario
+
+## 1. Criterios generales
+
+- Aplicación completamente en español.
+- Interfaz moderna, clara y consistente.
+- Diseñada para observadores que no tienen por qué conocer conceptos técnicos.
+- Priorizar que el vídeo permanezca visible mientras se revisan y registran datos.
+- No sobrecargar la pantalla principal con funciones administrativas poco frecuentes.
+- Accesibilidad básica: controles identificables, estados visibles y navegación coherente.
+
+## 2. Ventana principal — propuesta
+
+Distribución conceptual:
+- Área principal de reproducción.
+- Controles de reproducción y navegación temporal.
+- Panel lateral o inferior de metadatos y clasificación.
+- Cola/lista de vídeos para cambiar de elemento.
+- Indicador visible del estado del clip.
+- Acciones claras para guardar, dejar pendiente y pasar al siguiente.
+
+La composición concreta debe prototiparse antes de implementar la vista final.
+
+## 3. Apertura de vídeos
+
+Flujos disponibles:
+1. Abrir archivo individual.
+2. Abrir carpeta y cargar vídeos compatibles.
+3. Añadir archivos a una cola existente.
+4. Seleccionar anterior/siguiente desde la cola.
+
+Debe definirse cómo se ordena la carpeta, cómo se filtran extensiones y qué ocurre si un archivo desaparece o no puede abrirse.
+
+## 4. Clasificación
+
+- Mostrar árbol de etiquetas.
+- Permitir asignar varias etiquetas.
+- Diferenciar grupos de etiquetas de etiquetas seleccionables si el modelo lo requiere.
+- Mostrar atributos dinámicos definidos por el administrador.
+- Permitir guardar el clip actual o dejarlo pendiente.
+- Ofrecer una acción de guardado por lotes para cambios pendientes.
+- Indicar si hay cambios sin guardar antes de cambiar de vídeo o cerrar la aplicación.
+
+## 5. Administración
+
+Acceso desde el menú principal. Secciones previstas:
+- Árbol de etiquetas.
+- Definiciones de atributos y opciones.
+- Equipos.
+- Categorías.
+- Competiciones.
+- Federaciones.
+- Árbitros.
+- Plantillas de renombrado.
+
+No requiere roles ni contraseña en la primera versión.
+
+## 6. Renombrado
+
+Flujo sugerido:
+1. Elegir una plantilla.
+2. Mostrar los valores que se usarán.
+3. Previsualizar el nombre resultante.
+4. Advertir de campos vacíos o valores no disponibles.
+5. Resolver colisiones.
+6. Confirmar.
+7. Mostrar resultado y ofrecer revertir.
+
+No renombrar silenciosamente en segundo plano sin que el observador pueda comprobar el resultado.
+
+## 7. Importación y exportación
+
+Separar claramente:
+- Importar/exportar configuración.
+- Importar/exportar análisis.
+- Importar un paquete de vídeo y análisis, si se adopta el formato `.refanalysis`.
+
+Antes de aplicar una importación, mostrar un resumen de lo que se añadirá, actualizará, omitirá o entra en conflicto.
+
+## 8. Búsqueda y colecciones
+
+Pantallas futuras:
+- Búsqueda avanzada con filtros combinables.
+- Estadísticas.
+- Exportación CSV/Excel.
+- Colecciones de formación.
+
+Estas pantallas no forman parte del primer incremento funcional salvo que el usuario cambie prioridades.
+
+## 9. Estados y feedback
+
+Mostrar de forma comprensible:
+- Cargando vídeo.
+- Calculando huella.
+- Guardando.
+- Importando/exportando.
+- Error de acceso al archivo.
+- Archivo no encontrado.
+- Cambios pendientes.
+- Importación con conflictos.
+
+Las operaciones largas deben mostrar progreso y, cuando sea viable, permitir cancelar.
+````
+
+---
+
+## Archivo: `documentation/05_INTERCAMBIO_DATOS.md`
+
+``markdown
+# Intercambio de configuración y análisis
+
+## 1. Objetivo
+
+Permitir que distintos observadores intercambien vídeos y sus análisis sin depender del nombre del archivo ni de una conexión entre instalaciones.
+
+## 2. Separar dos tipos de exportación
+
+### Paquete de configuración
+Puede contener:
+- Jerarquía de etiquetas.
+- Definiciones de atributos.
+- Opciones de atributos.
+- Catálogos de equipos, categorías, competiciones, federaciones y árbitros.
+- Plantillas comunes.
+- Versión del formato.
+- Identificadores estables.
+
+No debe incluir rutas locales ni información privada del equipo del usuario.
+
+### Paquete de análisis
+Puede contener:
+- Metadatos del partido.
+- Identidad del clip.
+- Huella del vídeo.
+- Etiquetas asignadas.
+- Valores de atributos.
+- Valoración.
+- Comentarios.
+- Historial relevante si el usuario lo desea.
+- Referencias a elementos de configuración por ID estable.
+
+## 3. Formato candidato
+
+Estudiar un archivo `.refanalysis` como contenedor ZIP con:
+- `manifest.json`: versión, tipo de paquete, UUIDs y metadatos generales.
+- `analysis.json`: análisis exportado.
+- `configuration.json` opcional: elementos de configuración necesarios para interpretar el análisis.
+- `checksums.json` opcional: integridad de los archivos internos.
+- `videos/` opcional, solo si el usuario decide incluir los vídeos.
+
+No asumir que incluirá siempre el vídeo. El usuario puede enviar el vídeo por otro canal y el paquete de análisis por separado.
+
+JSON debe tener versión de esquema y validación estricta. No deserializar tipos arbitrarios ni permitir ejecución de contenido incluido.
+
+## 4. Identificación del vídeo
+
+Usar:
+- `ClipId`: UUID de la entidad dentro del análisis.
+- `ContentHashSha256`: huella SHA-256 del contenido exacto del archivo.
+- Tamaño y duración como datos auxiliares, no como prueba de identidad.
+
+No usar nombre, extensión o ruta como identificador fiable.
+
+### Limitaciones
+- Cambiar el nombre no cambia la huella.
+- Mover el archivo no cambia la huella.
+- Transcodificar, recortar, recomprimir o editar el vídeo normalmente cambia la huella.
+- Dos copias idénticas tendrán la misma huella; el sistema debe decidir si representan el mismo contenido o registros distintos.
+
+Calcular hashes en segundo plano, con progreso y cancelación. No recalcular innecesariamente si tamaño/fecha de modificación y política de caché permiten reutilizar una huella previamente verificada. La caché no debe convertirse en una falsa garantía de integridad si el archivo puede haber cambiado.
+
+## 5. Importación segura
+
+1. Validar extensión y estructura del paquete.
+2. Validar versión de esquema.
+3. Validar tamaños y rutas internas para evitar extracción fuera del destino (ZIP Slip).
+4. Leer manifiesto y validar integridad.
+5. Resolver referencias por ID estable.
+6. Buscar el vídeo por huella.
+7. Si coincide, proponer asociar el análisis.
+8. Si no coincide, no asociar automáticamente.
+9. Mostrar conflictos y permitir cancelar.
+10. Guardar de forma consistente y dejar trazabilidad de la importación.
+
+Si el usuario autoriza una asociación manual pese a que la huella no coincide, guardar explícitamente que fue una asociación manual y no una coincidencia verificada.
+
+## 6. Importación de configuración
+
+- Fusionar por identificadores estables.
+- No duplicar elementos ya existentes con el mismo ID.
+- No sobrescribir silenciosamente un elemento local modificado.
+- Detectar conflictos cuando un mismo ID tiene contenidos diferentes.
+- Permitir al usuario elegir o revisar la resolución.
+- No borrar elementos locales que no estén en el paquete importado.
+- Mantener compatibilidad con versiones anteriores cuando sea viable.
+
+## 7. Exportación
+
+- Permitir elegir qué análisis se exportan.
+- Permitir incluir o excluir el vídeo.
+- Si no se incluye vídeo, informar claramente de que el destinatario necesitará el archivo original.
+- No incluir rutas absolutas locales innecesarias.
+- Evitar exportar información no seleccionada por el usuario.
+- Generar paquetes atómicamente (archivo temporal y sustitución al completar).
+
+## 8. Decisiones pendientes
+
+- Adoptar `.refanalysis`, sidecar JSON o ambos.
+- Si un paquete incluye configuración completa o solo los elementos referenciados.
+- Cómo gestionar IDs que existen en ambos equipos con definiciones divergentes.
+- Si se admite asociación manual de hash no coincidente.
+- Si se incluyen vídeos dentro del paquete y límites de tamaño.
+- Política de compresión, cifrado o contraseña (no solicitados inicialmente; no añadir sin aprobación).
+````
+
+---
+
+## Archivo: `documentation/06_PLAN_DESARROLLO.md`
+
+``markdown
+# Plan de desarrollo por fases
+
+## Fase 0 — Entorno y solución base
+**Estado: completada según las comprobaciones del usuario.**
+
+- Visual Studio Community 2026 y SDK .NET 10 configurados.
+- Solución WPF y bibliotecas creadas.
+- Referencias entre proyectos configuradas.
+- `.gitignore` y `global.json` creados.
+- Compilación correcta.
+- Prueba xUnit inicial correcta.
+- Repositorio GitHub sincronizado.
+
+Criterio de salida: solución base compilable y repositorio sincronizado.
+
+## Fase 1 — Especificación y arquitectura
+- Revisar requisitos y preguntas abiertas.
+- Confirmar si los vídeos representan archivos o intervalos.
+- Aprobar modelo de dominio y relaciones.
+- Acordar ubicación de datos y estrategia de backup.
+- Definir primera versión mínima viable.
+- Documentar decisiones (ADR).
+
+Criterio de salida: decisiones estructurales aprobadas antes de crear el esquema definitivo.
+
+## Fase 2 — Dominio y persistencia
+- Entidades mínimas.
+- DbContext y configuraciones.
+- Migración inicial.
+- Inicialización segura de base de datos.
+- Servicios de acceso.
+- Pruebas de dominio y persistencia.
+
+Criterio de salida: base de datos creada y consultable; pruebas para relaciones y reglas críticas.
+
+## Fase 3 — Catálogos y administración
+- Árbol dinámico de etiquetas.
+- Tipos de atributos y opciones.
+- Equipos, categorías, competiciones, federaciones y árbitros.
+- Plantillas.
+- Interfaz administrativa.
+
+Criterio de salida: el usuario puede modificar catálogos sin recompilar y los cambios persisten.
+
+## Fase 4 — Reproductor y clasificación
+- Integración LibVLCSharp.
+- Abrir archivo/carpeta.
+- Cola y navegación.
+- Reproducción y controles.
+- Asignación de etiquetas y atributos.
+- Estados y guardado pendiente/lote.
+- Gestión de errores y archivos desaparecidos.
+
+Criterio de salida: flujo completo de análisis local de varios clips.
+
+## Fase 5 — Plantillas y renombrado
+- Constructor/previsualizador de plantillas.
+- Lista blanca de marcadores.
+- Saneado de nombres.
+- Resolución de colisiones.
+- Historial y reversión.
+- Pruebas de errores del sistema de archivos.
+
+Criterio de salida: renombrado seguro sin pérdida de referencia al original.
+
+## Fase 6 — Importación y exportación
+- Definir y versionar formato.
+- Calcular SHA-256.
+- Exportar configuración y análisis.
+- Importar con validación y vista previa.
+- Resolver conflictos.
+- Pruebas de paquetes corruptos y versiones incompatibles.
+
+Criterio de salida: dos instalaciones pueden intercambiar análisis y asociarlos al vídeo correcto.
+
+## Fase 7 — Búsqueda, estadísticas y colecciones
+- Búsqueda y filtros.
+- Estadísticas prioritarias.
+- Exportación CSV/Excel.
+- Colecciones y comentarios.
+
+Criterio de salida: el usuario puede recuperar y preparar acciones analizadas.
+
+## Fase 8 — Calidad y distribución
+- Pruebas funcionales y de instalación.
+- Publicación autocontenida.
+- Inno Setup.
+- Icono y recursos definitivos (cuando el usuario los aporte).
+- Pruebas de actualización y conservación de datos.
+- Guía breve para observadores.
+
+Criterio de salida: instalador probado en un equipo Windows 11 limpio.
+
+## Forma de trabajar cada tarea
+
+1. Definir objetivo y criterios de aceptación.
+2. Inspeccionar código relacionado.
+3. Proponer plan y archivos afectados.
+4. Esperar aprobación si el cambio altera arquitectura o alcance.
+5. Implementar en incrementos pequeños.
+6. Añadir pruebas.
+7. Ejecutar `dotnet build RefAnalysis.sln` y `dotnet test RefAnalysis.sln` cuando proceda.
+8. Actualizar documentación.
+9. Resumir resultados y dejar Git bajo control del usuario.
+````
+
+---
+
+## Archivo: `documentation/07_DECISIONES_TECNICAS.md`
+
+``markdown
+# Registro de decisiones técnicas
+
+Este documento registra decisiones acordadas y propuestas pendientes. Actualizarlo cuando el usuario confirme una decisión.
+
+## Decisiones acordadas
+
+### ADR-001 — Aplicación de escritorio Windows
+- Estado: aceptada.
+- Decisión: WPF sobre .NET 10.
+- Motivo: objetivo inicial Windows 11; integración nativa con escritorio y herramientas conocidas.
+
+### ADR-002 — C#
+- Estado: aceptada.
+- Decisión: C# 14 y .NET 10 LTS.
+- Motivo: entorno elegido y soporte a largo plazo.
+
+### ADR-003 — Arquitectura MVVM
+- Estado: aceptada.
+- Decisión: WPF + MVVM.
+- Motivo: separación entre interfaz y lógica de presentación, testabilidad y mantenimiento.
+
+### ADR-004 — SQLite y EF Core
+- Estado: aceptada.
+- Decisión: base de datos SQLite con Entity Framework Core.
+- Motivo: persistencia local sin servidor externo.
+
+### ADR-005 — Motor multimedia
+- Estado: aceptada como tecnología prevista; pendiente de validación técnica.
+- Decisión: LibVLCSharp WPF y VideoLAN.LibVLC.Windows.
+- Motivo: reproducción local de distintos formatos.
+
+### ADR-006 — Catálogos configurables
+- Estado: aceptada.
+- Decisión: etiquetas, acciones, categorías y atributos deben almacenarse como datos configurables, no como enums rígidos.
+- Motivo: administración sin recompilar.
+
+### ADR-007 — Instalación autocontenida
+- Estado: aceptada.
+- Decisión: publicar la aplicación de forma autocontenida y crear instalador con Inno Setup.
+- Motivo: facilitar uso por observadores no técnicos.
+
+### ADR-008 — Identidad de archivos compartidos
+- Estado: propuesta técnica preferida; falta aprobación del formato final.
+- Decisión propuesta: UUID interno + SHA-256 para identificar el contenido exacto.
+- Motivo: el nombre y la ruta pueden cambiar y no son identificadores fiables.
+
+## Decisiones pendientes
+
+### ADR-009 — Unidad de análisis
+- Estado: aceptada para el MVP.
+- Decisión: un archivo de vídeo equivale a un clip y a una acción. Los intervalos dentro de un vídeo largo quedan fuera del MVP.
+- Impacto: modelo de datos, reproductor, exportación y colecciones.
+
+### ADR-010 — Formato de intercambio
+- Estado: pendiente.
+- Alternativas: paquete ZIP `.refanalysis`, sidecar JSON o ambos.
+- Impacto: experiencia de importación/exportación y compatibilidad.
+
+### ADR-011 — Ubicación de datos
+- Estado: aceptada.
+- Decisión: `%LOCALAPPDATA%\RefAnalysis`.
+- Motivo: una base SQLite no se sincroniza bien con el perfil móvil (roaming) de Windows.
+- Impacto: copias de seguridad y perfiles Windows.
+
+### ADR-012 — Asociación manual con huella diferente
+- Estado: pendiente.
+- Pregunta: ¿permitir al usuario asociar un análisis a un vídeo cuya huella no coincide, registrando que fue una decisión manual?
+- Impacto: seguridad de integridad y flexibilidad ante transcodificaciones.
+
+### ADR-013 — Plantillas personales
+- Estado: parcialmente acordada.
+- Decisión: habrá plantillas comunes y posibilidad de que el observador cree propias.
+- Pendiente: decidir si las personales se exportan/importan.
+
+### ADR-014 — Entidad Action separada
+- Estado: aceptada para el MVP (no se crea entidad Action).
+- Decisión: cada archivo contiene una sola acción; sus datos viven en el clip. Se revisará si un vídeo puede contener varias acciones.
+- Impacto: estructura del dominio y consultas.
+
+### ADR-015 — Árbitros en el partido, no en la acción
+- Estado: aceptada.
+- Decisión: los árbitros se nombran en el partido si se conocen. La acción no registra qué árbitro decidió.
+- Pendiente: definir qué son los «cambios de árbitro opcionales».
+
+### ADR-016 — Campos de partido opcionales
+- Estado: aceptada.
+- Decisión: ningún campo de partido es obligatorio. Las etiquetas generarán el nombre del fichero (fase de plantillas).
+
+### ADR-017 — Nombres de dominio en español
+- Estado: aceptada.
+- Decisión: las clases de dominio usan nombres en español según `CLAUDE.md`. Este documento y `03_MODELO_DATOS.md` usan nombres en inglés como referencia conceptual.
+````
+
+---
+
+## Archivo: `documentation/08_GUIA_DESARROLLO.md`
+
+``markdown
+# Guía de desarrollo local
+
+## Requisitos del entorno ya verificados
+
+- Visual Studio Community 2026.
+- SDK .NET 10.0.401.
+- Git.
+- Plantilla WPF disponible.
+- Windows Desktop runtime/targeting pack instalado.
+
+No instalar dependencias globales innecesarias. Los paquetes NuGet se añadirán al proyecto concreto cuando una tarea los necesite.
+
+## Comandos habituales
+
+Desde la raíz del repositorio:
+
+```powershell
+dotnet build RefAnalysis.sln
+dotnet test RefAnalysis.sln
+```
+
+Consultar SDKs:
+
+```powershell
+dotnet --list-sdks
+dotnet --info
+```
+
+Consultar estado Git:
+
+```powershell
+git status -sb
+git log -5 --oneline
+```
+
+## Convenciones recomendadas
+
+- Una responsabilidad clara por clase.
+- Métodos pequeños con nombres expresivos.
+- Evitar lógica de negocio en code-behind.
+- Evitar consultas EF Core dispersas por los ViewModels.
+- Usar async/await para operaciones de E/S.
+- No usar `.Result` o `.Wait()` en el hilo de interfaz.
+- No compartir un DbContext entre operaciones concurrentes.
+- Capturar excepciones en los límites adecuados y mostrar mensajes comprensibles.
+- No ignorar errores de archivos o persistencia.
+
+## Pruebas
+
+Probar especialmente:
+- Reglas de clasificación.
+- Asignación múltiple de etiquetas.
+- Validación de atributos.
+- Generación de nombres.
+- Colisiones de nombres.
+- Reversión de renombrado.
+- Huellas SHA-256.
+- Importación de paquetes válidos, corruptos y de versiones no compatibles.
+- Persistencia y migraciones.
+
+## Git
+
+El usuario controla commits y pushes. Claude debe sugerir mensajes claros, por ejemplo:
+- `feat: add configurable tag catalogue`
+- `feat: implement clip classification workflow`
+- `test: cover rename collision handling`
+- `docs: update data exchange specification`
+
+No hacer commit/push sin petición explícita.
+````
+
+---
+
 ## Archivo: `global.json`
 
 ``json
@@ -556,6 +1717,117 @@ $RECYCLE.BIN/
     "version": "10.0.401"
   }
 }
+````
+
+---
+
+## Archivo: `prompts/00_AUDITORIA_REPOSITORIO.md`
+
+``markdown
+# Prompt 00 — Auditoría inicial del repositorio
+
+Actúa como arquitecto y desarrollador senior especializado en C#, WPF, .NET y aplicaciones de escritorio.
+
+Antes de escribir o modificar código:
+
+1. Lee `CLAUDE.md` y todos los documentos de `documentation/`.
+2. Inspecciona el repositorio real completo: solución, proyectos, referencias, configuración, código, pruebas y Git.
+3. Comprueba qué coincide con la documentación y qué no.
+4. Ejecuta, si el entorno lo permite, `dotnet build RefAnalysis.sln` y `dotnet test RefAnalysis.sln`. Informa de los resultados reales.
+5. No modifiques archivos, no instales paquetes y no hagas commits.
+
+Entrega un informe con:
+- Estructura real.
+- Tecnologías y versiones detectadas.
+- Estado de compilación y pruebas.
+- Dependencias y referencias entre proyectos.
+- Problemas encontrados.
+- Diferencias respecto a la documentación.
+- Decisiones funcionales aún pendientes que bloquean el diseño.
+- Recomendación del siguiente paso pequeño.
+
+No inventes archivos, clases, resultados ni funcionalidades. Si algo no se puede comprobar, indícalo expresamente.
+````
+
+---
+
+## Archivo: `prompts/01_REVISAR_ESPECIFICACION.md`
+
+``markdown
+# Prompt 01 — Revisión de requisitos y arquitectura
+
+Lee `CLAUDE.md` y la documentación completa. Utiliza también el informe de auditoría del repositorio, si existe.
+
+Tu tarea es revisar la especificación de Ref Analysis antes de implementar el modelo de datos.
+
+1. Detecta contradicciones, ambigüedades, requisitos incompletos y riesgos técnicos.
+2. Prioriza las preguntas que realmente condicionan la arquitectura.
+3. Propón un modelo conceptual y diagramas Mermaid si ayudan.
+4. Distingue claramente entre requisitos confirmados, propuestas y cuestiones pendientes.
+5. Evalúa la estrategia de identificación de vídeos con UUID y SHA-256.
+6. Evalúa las operaciones de renombrado y su recuperación ante fallos.
+7. Evalúa el modelo de etiquetas dinámicas y atributos personalizados.
+8. Propón un MVP razonable sin eliminar requisitos confirmados.
+
+No implementes código ni modifiques documentos todavía. Presenta primero las conclusiones y las preguntas imprescindibles para que el usuario pueda aprobar las decisiones.
+````
+
+---
+
+## Archivo: `prompts/02_INICIO_IMPLEMENTACION.md`
+
+``markdown
+# Prompt 02 — Preparar la primera implementación
+
+Usa este prompt solo después de que el usuario haya aprobado la arquitectura y las decisiones necesarias.
+
+Lee `CLAUDE.md`, la documentación actualizada y el estado real del repositorio.
+
+Para la tarea que indique el usuario:
+
+1. Resume el objetivo y criterios de aceptación.
+2. Identifica proyectos y archivos existentes que se verán afectados.
+3. Propón una implementación mínima, modular y coherente con la arquitectura.
+4. Indica paquetes NuGet nuevos, si los hubiera, y justifica cada uno.
+5. Espera confirmación si se requiere cambiar arquitectura, modelo de datos aprobado o alcance.
+
+Tras la aprobación:
+- Implementa únicamente el alcance acordado.
+- Añade pruebas automatizadas.
+- Actualiza documentación y decisiones.
+- Ejecuta compilación y pruebas.
+- Informa de archivos, resultados reales, limitaciones y siguientes pasos.
+
+No hagas commit ni push. No introduzcas funcionalidades no solicitadas.
+````
+
+---
+
+## Archivo: `prompts/PLANTILLA_TAREA.md`
+
+``markdown
+# Plantilla para solicitar una tarea a Claude
+
+Quiero trabajar en la siguiente tarea de Ref Analysis:
+
+**Objetivo**
+[Describe qué debe conseguirse.]
+
+**Contexto**
+[Indica el flujo o problema al que afecta.]
+
+**Criterios de aceptación**
+- [Resultado verificable 1]
+- [Resultado verificable 2]
+- [Resultado verificable 3]
+
+**Restricciones**
+- Respeta `CLAUDE.md` y la documentación aprobada.
+- No cambies arquitectura ni añadas dependencias sin justificarlo.
+- No implementes extras no solicitados.
+- Añade pruebas y actualiza documentación.
+
+Antes de modificar nada, inspecciona el código relacionado y propón el plan con los archivos afectados. Si falta una decisión funcional importante, pregúntame. Tras mi aprobación, implementa la tarea y ejecuta las pruebas.
 ````
 
 ---
@@ -985,6 +2257,13 @@ public partial class MainWindow : Window
     <ProjectReference Include="..\RefAnalysis.Infrastructure\RefAnalysis.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.*">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
@@ -1011,6 +2290,372 @@ public class Class1
 
 ---
 
+## Archivo: `src/RefAnalysis.Core/Entidades/Arbitro.cs`
+
+``csharp
+namespace RefAnalysis.Core.Entidades;
+
+/// <summary>
+/// Árbitro del catálogo. La federación y la categoría son opcionales;
+/// el historial de categorías queda pendiente de diseño.
+/// </summary>
+public class Arbitro : ElementoCatalogo
+{
+    public Arbitro(string nombre, string? apellidos = null, Guid? federacionId = null, Guid? categoriaId = null)
+        : base(nombre)
+    {
+        Apellidos = NormalizarOpcional(apellidos);
+        FederacionId = federacionId;
+        CategoriaId = categoriaId;
+    }
+
+    public string? Apellidos { get; private set; }
+
+    public Guid? FederacionId { get; private set; }
+
+    public Guid? CategoriaId { get; private set; }
+
+    public void AsignarFederacion(Guid? federacionId) => FederacionId = federacionId;
+
+    public void AsignarCategoria(Guid? categoriaId) => CategoriaId = categoriaId;
+
+    private static string? NormalizarOpcional(string? texto) =>
+        string.IsNullOrWhiteSpace(texto) ? null : texto.Trim();
+}
+````
+
+---
+
+## Archivo: `src/RefAnalysis.Core/Entidades/Categoria.cs`
+
+``csharp
+namespace RefAnalysis.Core.Entidades;
+
+public class Categoria : ElementoCatalogo
+{
+    public Categoria(string nombre) : base(nombre)
+    {
+    }
+}
+````
+
+---
+
+## Archivo: `src/RefAnalysis.Core/Entidades/Clip.cs`
+
+``csharp
+using RefAnalysis.Core.Estados;
+
+namespace RefAnalysis.Core.Entidades;
+
+/// <summary>
+/// Vídeo analizado. En el MVP un archivo equivale a un clip y a una acción.
+/// La identidad es un UUID; la huella SHA-256 identifica el contenido exacto,
+/// y el nombre y la ruta pueden cambiar sin alterar el registro.
+/// </summary>
+public class Clip
+{
+    public Clip(string rutaOriginal, DateTimeOffset creadoEn)
+    {
+        if (string.IsNullOrWhiteSpace(rutaOriginal))
+        {
+            throw new ArgumentException("La ruta del vídeo no puede estar vacía.", nameof(rutaOriginal));
+        }
+
+        var ruta = rutaOriginal.Trim();
+        var nombre = Path.GetFileName(ruta);
+
+        // Una ruta como «D:\Videos\» no apunta a ningún archivo.
+        if (string.IsNullOrEmpty(nombre))
+        {
+            throw new ArgumentException("La ruta debe apuntar a un archivo.", nameof(rutaOriginal));
+        }
+
+        Id = Guid.NewGuid();
+        RutaOriginal = ruta;
+        NombreOriginal = nombre;
+        RutaActual = ruta;
+        NombreActual = nombre;
+        EstadoDeClasificacion = EstadoClasificacion.SinClasificar;
+        EstadoDeHuella = EstadoHuella.Pendiente;
+        PartidoId = null;
+        CreadoEn = creadoEn;
+        ActualizadoEn = creadoEn;
+    }
+
+    public Guid Id { get; }
+
+    public string RutaOriginal { get; }
+
+    public string NombreOriginal { get; }
+
+    public string RutaActual { get; private set; }
+
+    public string NombreActual { get; private set; }
+
+    public string? ContenidoSha256 { get; private set; }
+
+    public EstadoHuella EstadoDeHuella { get; private set; }
+
+    public EstadoClasificacion EstadoDeClasificacion { get; private set; }
+
+    public Guid? PartidoId { get; private set; }
+
+    public DateTimeOffset CreadoEn { get; }
+
+    public DateTimeOffset ActualizadoEn { get; private set; }
+
+    public void CambiarEstado(EstadoClasificacion nuevoEstado, DateTimeOffset cuando)
+    {
+        EstadoDeClasificacion = nuevoEstado;
+        ActualizadoEn = cuando;
+    }
+
+    public void AsociarPartido(Guid? partidoId, DateTimeOffset cuando)
+    {
+        PartidoId = partidoId;
+        ActualizadoEn = cuando;
+    }
+
+    public void IniciarCalculoHuella(DateTimeOffset cuando)
+    {
+        EstadoDeHuella = EstadoHuella.Calculando;
+        ActualizadoEn = cuando;
+    }
+
+    public void AsignarHuella(string sha256, DateTimeOffset cuando)
+    {
+        // Rechazamos la huella antes de tocar el estado, para no dejar el clip a medias.
+        if (!EsSha256Valido(sha256))
+        {
+            throw new ArgumentException("La huella debe ser un SHA-256 en hexadecimal de 64 caracteres.", nameof(sha256));
+        }
+
+        ContenidoSha256 = sha256.ToLowerInvariant();
+        EstadoDeHuella = EstadoHuella.Calculado;
+        ActualizadoEn = cuando;
+    }
+
+    public void RegistrarErrorHuella(DateTimeOffset cuando)
+    {
+        EstadoDeHuella = EstadoHuella.Error;
+        ActualizadoEn = cuando;
+    }
+
+    private static bool EsSha256Valido(string? valor) =>
+        valor is { Length: 64 } && valor.All(Uri.IsHexDigit);
+}
+````
+
+---
+
+## Archivo: `src/RefAnalysis.Core/Entidades/Competicion.cs`
+
+``csharp
+namespace RefAnalysis.Core.Entidades;
+
+public class Competicion : ElementoCatalogo
+{
+    public Competicion(string nombre) : base(nombre)
+    {
+    }
+}
+````
+
+---
+
+## Archivo: `src/RefAnalysis.Core/Entidades/ElementoCatalogo.cs`
+
+``csharp
+namespace RefAnalysis.Core.Entidades;
+
+/// <summary>
+/// Base de los elementos de catálogo. Se desactivan en lugar de borrarse
+/// para no romper los análisis que ya los referencian.
+/// </summary>
+public abstract class ElementoCatalogo
+{
+    protected ElementoCatalogo(string nombre)
+    {
+        Id = Guid.NewGuid();
+        Nombre = ValidarNombre(nombre);
+        Activo = true;
+    }
+
+    public Guid Id { get; }
+
+    public string Nombre { get; private set; }
+
+    public bool Activo { get; private set; }
+
+    public void Renombrar(string nuevoNombre) => Nombre = ValidarNombre(nuevoNombre);
+
+    public void Activar() => Activo = true;
+
+    public void Desactivar() => Activo = false;
+
+    private static string ValidarNombre(string? nombre)
+    {
+        if (string.IsNullOrWhiteSpace(nombre))
+        {
+            throw new ArgumentException("El nombre no puede estar vacío.", nameof(nombre));
+        }
+
+        return nombre.Trim();
+    }
+}
+````
+
+---
+
+## Archivo: `src/RefAnalysis.Core/Entidades/Equipo.cs`
+
+``csharp
+namespace RefAnalysis.Core.Entidades;
+
+public class Equipo : ElementoCatalogo
+{
+    public Equipo(string nombre) : base(nombre)
+    {
+    }
+}
+````
+
+---
+
+## Archivo: `src/RefAnalysis.Core/Entidades/Federacion.cs`
+
+``csharp
+namespace RefAnalysis.Core.Entidades;
+
+public class Federacion : ElementoCatalogo
+{
+    public Federacion(string nombre) : base(nombre)
+    {
+    }
+}
+````
+
+---
+
+## Archivo: `src/RefAnalysis.Core/Entidades/Partido.cs`
+
+``csharp
+namespace RefAnalysis.Core.Entidades;
+
+/// <summary>
+/// Datos de un partido. Ninguno es obligatorio. Los árbitros se nombran
+/// solo cuando se conocen; la acción no registra qué árbitro decidió.
+/// </summary>
+public sealed record DatosPartido(
+    Guid? EquipoLocalId,
+    Guid? EquipoVisitanteId,
+    Guid? CategoriaId,
+    Guid? CompeticionId,
+    DateOnly? Fecha,
+    string? JornadaORonda,
+    Guid? Arbitro1Id,
+    Guid? Arbitro2Id);
+
+public class Partido
+{
+    public Partido(DatosPartido datos)
+    {
+        Id = Guid.NewGuid();
+        Actualizar(datos);
+    }
+
+    // Constructor para EF Core. Los valores llegan de la base de datos.
+    private Partido()
+    {
+    }
+
+    public Guid Id { get; }
+
+    public Guid? EquipoLocalId { get; private set; }
+
+    public Guid? EquipoVisitanteId { get; private set; }
+
+    public Guid? CategoriaId { get; private set; }
+
+    public Guid? CompeticionId { get; private set; }
+
+    public DateOnly? Fecha { get; private set; }
+
+    public string? JornadaORonda { get; private set; }
+
+    public Guid? Arbitro1Id { get; private set; }
+
+    public Guid? Arbitro2Id { get; private set; }
+
+    public void Actualizar(DatosPartido datos)
+    {
+        // Comprobamos solo los pares que están informados: sin datos, el partido es válido.
+        if (datos.EquipoLocalId is not null && datos.EquipoLocalId == datos.EquipoVisitanteId)
+        {
+            throw new ArgumentException("El equipo local y el visitante no pueden ser el mismo.", nameof(datos));
+        }
+
+        if (datos.Arbitro1Id is not null && datos.Arbitro1Id == datos.Arbitro2Id)
+        {
+            throw new ArgumentException("Un mismo árbitro no puede ocupar las dos posiciones.", nameof(datos));
+        }
+
+        EquipoLocalId = datos.EquipoLocalId;
+        EquipoVisitanteId = datos.EquipoVisitanteId;
+        CategoriaId = datos.CategoriaId;
+        CompeticionId = datos.CompeticionId;
+        Fecha = datos.Fecha;
+        JornadaORonda = NormalizarOpcional(datos.JornadaORonda);
+        Arbitro1Id = datos.Arbitro1Id;
+        Arbitro2Id = datos.Arbitro2Id;
+    }
+
+    private static string? NormalizarOpcional(string? texto) =>
+        string.IsNullOrWhiteSpace(texto) ? null : texto.Trim();
+}
+````
+
+---
+
+## Archivo: `src/RefAnalysis.Core/Estados/EstadoClasificacion.cs`
+
+``csharp
+namespace RefAnalysis.Core.Estados;
+
+/// <summary>
+/// Avance del trabajo del observador sobre un clip.
+/// No describe la valoración de la decisión arbitral, que se modelará por separado.
+/// </summary>
+public enum EstadoClasificacion
+{
+    SinClasificar,
+    Clasificado,
+    Dudoso
+}
+````
+
+---
+
+## Archivo: `src/RefAnalysis.Core/Estados/EstadoHuella.cs`
+
+``csharp
+namespace RefAnalysis.Core.Estados;
+
+/// <summary>
+/// Progreso del cálculo de la huella SHA-256 del contenido del vídeo.
+/// </summary>
+public enum EstadoHuella
+{
+    Pendiente,
+    Calculando,
+    Calculado,
+    Error
+}
+````
+
+---
+
 ## Archivo: `src/RefAnalysis.Core/RefAnalysis.Core.csproj`
 
 ``xml
@@ -1027,14 +2672,1137 @@ public class Class1
 
 ---
 
-## Archivo: `src/RefAnalysis.Infrastructure/Class1.cs`
+## Archivo: `src/RefAnalysis.Infrastructure/CatalogoConfiguracion.cs`
 
 ``csharp
-namespace RefAnalysis.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using RefAnalysis.Core.Entidades;
 
-public class Class1
+namespace RefAnalysis.Infrastructure.Persistencia;
+
+public abstract class CatalogoConfiguracion<T>(string tabla) : IEntityTypeConfiguration<T>
+    where T : ElementoCatalogo
 {
+    public virtual void Configure(EntityTypeBuilder<T> builder)
+    {
+        builder.ToTable(tabla);
+        builder.HasKey(e => e.Id);
+        builder.Property(e => e.Nombre).IsRequired().HasMaxLength(200);
+    }
+}
+````
 
+---
+
+## Archivo: `src/RefAnalysis.Infrastructure/Persistencia/BaseDatosRefAnalysis.cs`
+
+``csharp
+using Microsoft.EntityFrameworkCore;
+
+namespace RefAnalysis.Infrastructure.Persistencia;
+
+/// <summary>
+/// Ubicación y migración de la base de datos local, fuera del directorio de instalación.
+/// </summary>
+public static class BaseDatosRefAnalysis
+{
+    public const string NombreArchivo = "refanalysis.db";
+
+    public static string RutaPorDefecto()
+    {
+        var carpeta = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "RefAnalysis");
+
+        return Path.Combine(carpeta, NombreArchivo);
+    }
+
+    /// <summary>
+    /// Devuelve la ruta por defecto y crea su carpeta si todavía no existe.
+    /// </summary>
+    public static string PrepararRutaPorDefecto()
+    {
+        var ruta = RutaPorDefecto();
+        Directory.CreateDirectory(Path.GetDirectoryName(ruta)
+            ?? throw new InvalidOperationException("No se puede determinar la carpeta de datos."));
+        return ruta;
+    }
+
+    public static async Task MigrarAsync(string rutaArchivo)
+    {
+        var carpeta = Path.GetDirectoryName(rutaArchivo)
+            ?? throw new ArgumentException("La ruta debe incluir una carpeta.", nameof(rutaArchivo));
+        Directory.CreateDirectory(carpeta);
+
+        var opciones = new DbContextOptionsBuilder<RefAnalysisDbContext>()
+            .UseSqlite($"Data Source={rutaArchivo}")
+            .Options;
+
+        // Un contexto de corta duración, para no compartir una instancia en toda la aplicación.
+        await using var contexto = new RefAnalysisDbContext(opciones);
+        await contexto.Database.MigrateAsync();
+    }
+}
+````
+
+---
+
+## Archivo: `src/RefAnalysis.Infrastructure/Persistencia/CatalogosConfiguracion.cs`
+
+``csharp
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using RefAnalysis.Core.Entidades;
+
+namespace RefAnalysis.Infrastructure.Persistencia;
+
+public sealed class EquipoConfiguracion() : CatalogoConfiguracion<Equipo>("Equipos") { }
+
+public sealed class CategoriaConfiguracion() : CatalogoConfiguracion<Categoria>("Categorias") { }
+
+public sealed class CompeticionConfiguracion() : CatalogoConfiguracion<Competicion>("Competiciones") { }
+
+public sealed class FederacionConfiguracion() : CatalogoConfiguracion<Federacion>("Federaciones") { }
+
+public sealed class ArbitroConfiguracion() : CatalogoConfiguracion<Arbitro>("Arbitros")
+{
+    public override void Configure(EntityTypeBuilder<Arbitro> builder)
+    {
+        base.Configure(builder);
+
+        builder.Property(a => a.Apellidos).HasMaxLength(200);
+
+        builder.HasOne<Federacion>()
+            .WithMany()
+            .HasForeignKey(a => a.FederacionId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne<Categoria>()
+            .WithMany()
+            .HasForeignKey(a => a.CategoriaId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+````
+
+---
+
+## Archivo: `src/RefAnalysis.Infrastructure/Persistencia/ClipConfiguracion.cs`
+
+``csharp
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using RefAnalysis.Core.Entidades;
+
+namespace RefAnalysis.Infrastructure.Persistencia;
+
+public sealed class ClipConfiguracion : IEntityTypeConfiguration<Clip>
+{
+    public void Configure(EntityTypeBuilder<Clip> builder)
+    {
+        builder.ToTable("Clips");
+        builder.HasKey(c => c.Id);
+
+        builder.Property(c => c.RutaOriginal).IsRequired();
+        builder.Property(c => c.NombreOriginal).IsRequired();
+        builder.Property(c => c.RutaActual).IsRequired();
+        builder.Property(c => c.NombreActual).IsRequired();
+        builder.Property(c => c.ContenidoSha256).HasMaxLength(64);
+
+        // Guardamos los enums como texto legible en la base de datos.
+        builder.Property(c => c.EstadoDeHuella).HasConversion<string>().IsRequired().HasMaxLength(20);
+        builder.Property(c => c.EstadoDeClasificacion).HasConversion<string>().IsRequired().HasMaxLength(20);
+
+        builder.Property(c => c.CreadoEn).IsRequired();
+        builder.Property(c => c.ActualizadoEn).IsRequired();
+
+        builder.HasOne<Partido>()
+            .WithMany()
+            .HasForeignKey(c => c.PartidoId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // La huella no es única: dos copias idénticas del vídeo pueden coexistir.
+        builder.HasIndex(c => c.ContenidoSha256);
+    }
+}
+````
+
+---
+
+## Archivo: `src/RefAnalysis.Infrastructure/Persistencia/Migraciones/20261207222322_InicialSchema.cs`
+
+``csharp
+using System;
+using Microsoft.EntityFrameworkCore.Migrations;
+
+#nullable disable
+
+namespace RefAnalysis.Infrastructure.Persistencia.Migraciones
+{
+    /// <inheritdoc />
+    public partial class InicialSchema : Migration
+    {
+        /// <inheritdoc />
+        protected override void Up(MigrationBuilder migrationBuilder)
+        {
+            migrationBuilder.CreateTable(
+                name: "Categorias",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
+                    Nombre = table.Column<string>(type: "TEXT", maxLength: 200, nullable: false),
+                    Activo = table.Column<bool>(type: "INTEGER", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Categorias", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Competiciones",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
+                    Nombre = table.Column<string>(type: "TEXT", maxLength: 200, nullable: false),
+                    Activo = table.Column<bool>(type: "INTEGER", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Competiciones", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Equipos",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
+                    Nombre = table.Column<string>(type: "TEXT", maxLength: 200, nullable: false),
+                    Activo = table.Column<bool>(type: "INTEGER", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Equipos", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Federaciones",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
+                    Nombre = table.Column<string>(type: "TEXT", maxLength: 200, nullable: false),
+                    Activo = table.Column<bool>(type: "INTEGER", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Federaciones", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Arbitros",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
+                    Apellidos = table.Column<string>(type: "TEXT", maxLength: 200, nullable: true),
+                    FederacionId = table.Column<Guid>(type: "TEXT", nullable: true),
+                    CategoriaId = table.Column<Guid>(type: "TEXT", nullable: true),
+                    Nombre = table.Column<string>(type: "TEXT", maxLength: 200, nullable: false),
+                    Activo = table.Column<bool>(type: "INTEGER", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Arbitros", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Arbitros_Categorias_CategoriaId",
+                        column: x => x.CategoriaId,
+                        principalTable: "Categorias",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Arbitros_Federaciones_FederacionId",
+                        column: x => x.FederacionId,
+                        principalTable: "Federaciones",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Partidos",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
+                    EquipoLocalId = table.Column<Guid>(type: "TEXT", nullable: true),
+                    EquipoVisitanteId = table.Column<Guid>(type: "TEXT", nullable: true),
+                    CategoriaId = table.Column<Guid>(type: "TEXT", nullable: true),
+                    CompeticionId = table.Column<Guid>(type: "TEXT", nullable: true),
+                    Fecha = table.Column<DateOnly>(type: "TEXT", nullable: true),
+                    JornadaORonda = table.Column<string>(type: "TEXT", maxLength: 100, nullable: true),
+                    Arbitro1Id = table.Column<Guid>(type: "TEXT", nullable: true),
+                    Arbitro2Id = table.Column<Guid>(type: "TEXT", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Partidos", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Partidos_Arbitros_Arbitro1Id",
+                        column: x => x.Arbitro1Id,
+                        principalTable: "Arbitros",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Partidos_Arbitros_Arbitro2Id",
+                        column: x => x.Arbitro2Id,
+                        principalTable: "Arbitros",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Partidos_Categorias_CategoriaId",
+                        column: x => x.CategoriaId,
+                        principalTable: "Categorias",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Partidos_Competiciones_CompeticionId",
+                        column: x => x.CompeticionId,
+                        principalTable: "Competiciones",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Partidos_Equipos_EquipoLocalId",
+                        column: x => x.EquipoLocalId,
+                        principalTable: "Equipos",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Partidos_Equipos_EquipoVisitanteId",
+                        column: x => x.EquipoVisitanteId,
+                        principalTable: "Equipos",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Clips",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
+                    RutaOriginal = table.Column<string>(type: "TEXT", nullable: false),
+                    NombreOriginal = table.Column<string>(type: "TEXT", nullable: false),
+                    RutaActual = table.Column<string>(type: "TEXT", nullable: false),
+                    NombreActual = table.Column<string>(type: "TEXT", nullable: false),
+                    ContenidoSha256 = table.Column<string>(type: "TEXT", maxLength: 64, nullable: true),
+                    EstadoDeHuella = table.Column<string>(type: "TEXT", maxLength: 20, nullable: false),
+                    EstadoDeClasificacion = table.Column<string>(type: "TEXT", maxLength: 20, nullable: false),
+                    PartidoId = table.Column<Guid>(type: "TEXT", nullable: true),
+                    CreadoEn = table.Column<DateTimeOffset>(type: "TEXT", nullable: false),
+                    ActualizadoEn = table.Column<DateTimeOffset>(type: "TEXT", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Clips", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Clips_Partidos_PartidoId",
+                        column: x => x.PartidoId,
+                        principalTable: "Partidos",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Arbitros_CategoriaId",
+                table: "Arbitros",
+                column: "CategoriaId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Arbitros_FederacionId",
+                table: "Arbitros",
+                column: "FederacionId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Clips_ContenidoSha256",
+                table: "Clips",
+                column: "ContenidoSha256");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Clips_PartidoId",
+                table: "Clips",
+                column: "PartidoId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Partidos_Arbitro1Id",
+                table: "Partidos",
+                column: "Arbitro1Id");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Partidos_Arbitro2Id",
+                table: "Partidos",
+                column: "Arbitro2Id");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Partidos_CategoriaId",
+                table: "Partidos",
+                column: "CategoriaId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Partidos_CompeticionId",
+                table: "Partidos",
+                column: "CompeticionId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Partidos_EquipoLocalId",
+                table: "Partidos",
+                column: "EquipoLocalId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Partidos_EquipoVisitanteId",
+                table: "Partidos",
+                column: "EquipoVisitanteId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Partidos_Fecha",
+                table: "Partidos",
+                column: "Fecha");
+        }
+
+        /// <inheritdoc />
+        protected override void Down(MigrationBuilder migrationBuilder)
+        {
+            migrationBuilder.DropTable(
+                name: "Clips");
+
+            migrationBuilder.DropTable(
+                name: "Partidos");
+
+            migrationBuilder.DropTable(
+                name: "Arbitros");
+
+            migrationBuilder.DropTable(
+                name: "Competiciones");
+
+            migrationBuilder.DropTable(
+                name: "Equipos");
+
+            migrationBuilder.DropTable(
+                name: "Categorias");
+
+            migrationBuilder.DropTable(
+                name: "Federaciones");
+        }
+    }
+}
+````
+
+---
+
+## Archivo: `src/RefAnalysis.Infrastructure/Persistencia/Migraciones/20261207222322_InicialSchema.Designer.cs`
+
+``csharp
+// <auto-generated />
+using System;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using RefAnalysis.Infrastructure.Persistencia;
+
+#nullable disable
+
+namespace RefAnalysis.Infrastructure.Persistencia.Migraciones
+{
+    [DbContext(typeof(RefAnalysisDbContext))]
+    [Migration("20261207222322_InicialSchema")]
+    partial class InicialSchema
+    {
+        /// <inheritdoc />
+        protected override void BuildTargetModel(ModelBuilder modelBuilder)
+        {
+#pragma warning disable 612, 618
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
+
+            modelBuilder.Entity("RefAnalysis.Core.Entidades.Arbitro", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Apellidos")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("CategoriaId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("FederacionId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoriaId");
+
+                    b.HasIndex("FederacionId");
+
+                    b.ToTable("Arbitros", (string)null);
+                });
+
+            modelBuilder.Entity("RefAnalysis.Core.Entidades.Categoria", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Categorias", (string)null);
+                });
+
+            modelBuilder.Entity("RefAnalysis.Core.Entidades.Clip", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("ActualizadoEn")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ContenidoSha256")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("CreadoEn")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("EstadoDeClasificacion")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("EstadoDeHuella")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NombreActual")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NombreOriginal")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("PartidoId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RutaActual")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RutaOriginal")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ContenidoSha256");
+
+                    b.HasIndex("PartidoId");
+
+                    b.ToTable("Clips", (string)null);
+                });
+
+            modelBuilder.Entity("RefAnalysis.Core.Entidades.Competicion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Competiciones", (string)null);
+                });
+
+            modelBuilder.Entity("RefAnalysis.Core.Entidades.Equipo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Equipos", (string)null);
+                });
+
+            modelBuilder.Entity("RefAnalysis.Core.Entidades.Federacion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Federaciones", (string)null);
+                });
+
+            modelBuilder.Entity("RefAnalysis.Core.Entidades.Partido", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("Arbitro1Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("Arbitro2Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("CategoriaId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("CompeticionId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("EquipoLocalId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("EquipoVisitanteId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("Fecha")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("JornadaORonda")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Arbitro1Id");
+
+                    b.HasIndex("Arbitro2Id");
+
+                    b.HasIndex("CategoriaId");
+
+                    b.HasIndex("CompeticionId");
+
+                    b.HasIndex("EquipoLocalId");
+
+                    b.HasIndex("EquipoVisitanteId");
+
+                    b.HasIndex("Fecha");
+
+                    b.ToTable("Partidos", (string)null);
+                });
+
+            modelBuilder.Entity("RefAnalysis.Core.Entidades.Arbitro", b =>
+                {
+                    b.HasOne("RefAnalysis.Core.Entidades.Categoria", null)
+                        .WithMany()
+                        .HasForeignKey("CategoriaId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("RefAnalysis.Core.Entidades.Federacion", null)
+                        .WithMany()
+                        .HasForeignKey("FederacionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("RefAnalysis.Core.Entidades.Clip", b =>
+                {
+                    b.HasOne("RefAnalysis.Core.Entidades.Partido", null)
+                        .WithMany()
+                        .HasForeignKey("PartidoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("RefAnalysis.Core.Entidades.Partido", b =>
+                {
+                    b.HasOne("RefAnalysis.Core.Entidades.Arbitro", null)
+                        .WithMany()
+                        .HasForeignKey("Arbitro1Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("RefAnalysis.Core.Entidades.Arbitro", null)
+                        .WithMany()
+                        .HasForeignKey("Arbitro2Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("RefAnalysis.Core.Entidades.Categoria", null)
+                        .WithMany()
+                        .HasForeignKey("CategoriaId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("RefAnalysis.Core.Entidades.Competicion", null)
+                        .WithMany()
+                        .HasForeignKey("CompeticionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("RefAnalysis.Core.Entidades.Equipo", null)
+                        .WithMany()
+                        .HasForeignKey("EquipoLocalId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("RefAnalysis.Core.Entidades.Equipo", null)
+                        .WithMany()
+                        .HasForeignKey("EquipoVisitanteId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+#pragma warning restore 612, 618
+        }
+    }
+}
+````
+
+---
+
+## Archivo: `src/RefAnalysis.Infrastructure/Persistencia/Migraciones/RefAnalysisDbContextModelSnapshot.cs`
+
+``csharp
+// <auto-generated />
+using System;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using RefAnalysis.Infrastructure.Persistencia;
+
+#nullable disable
+
+namespace RefAnalysis.Infrastructure.Persistencia.Migraciones
+{
+    [DbContext(typeof(RefAnalysisDbContext))]
+    partial class RefAnalysisDbContextModelSnapshot : ModelSnapshot
+    {
+        protected override void BuildModel(ModelBuilder modelBuilder)
+        {
+#pragma warning disable 612, 618
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
+
+            modelBuilder.Entity("RefAnalysis.Core.Entidades.Arbitro", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Apellidos")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("CategoriaId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("FederacionId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoriaId");
+
+                    b.HasIndex("FederacionId");
+
+                    b.ToTable("Arbitros", (string)null);
+                });
+
+            modelBuilder.Entity("RefAnalysis.Core.Entidades.Categoria", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Categorias", (string)null);
+                });
+
+            modelBuilder.Entity("RefAnalysis.Core.Entidades.Clip", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("ActualizadoEn")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ContenidoSha256")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("CreadoEn")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("EstadoDeClasificacion")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("EstadoDeHuella")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NombreActual")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NombreOriginal")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("PartidoId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RutaActual")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RutaOriginal")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ContenidoSha256");
+
+                    b.HasIndex("PartidoId");
+
+                    b.ToTable("Clips", (string)null);
+                });
+
+            modelBuilder.Entity("RefAnalysis.Core.Entidades.Competicion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Competiciones", (string)null);
+                });
+
+            modelBuilder.Entity("RefAnalysis.Core.Entidades.Equipo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Equipos", (string)null);
+                });
+
+            modelBuilder.Entity("RefAnalysis.Core.Entidades.Federacion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Federaciones", (string)null);
+                });
+
+            modelBuilder.Entity("RefAnalysis.Core.Entidades.Partido", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("Arbitro1Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("Arbitro2Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("CategoriaId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("CompeticionId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("EquipoLocalId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("EquipoVisitanteId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("Fecha")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("JornadaORonda")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Arbitro1Id");
+
+                    b.HasIndex("Arbitro2Id");
+
+                    b.HasIndex("CategoriaId");
+
+                    b.HasIndex("CompeticionId");
+
+                    b.HasIndex("EquipoLocalId");
+
+                    b.HasIndex("EquipoVisitanteId");
+
+                    b.HasIndex("Fecha");
+
+                    b.ToTable("Partidos", (string)null);
+                });
+
+            modelBuilder.Entity("RefAnalysis.Core.Entidades.Arbitro", b =>
+                {
+                    b.HasOne("RefAnalysis.Core.Entidades.Categoria", null)
+                        .WithMany()
+                        .HasForeignKey("CategoriaId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("RefAnalysis.Core.Entidades.Federacion", null)
+                        .WithMany()
+                        .HasForeignKey("FederacionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("RefAnalysis.Core.Entidades.Clip", b =>
+                {
+                    b.HasOne("RefAnalysis.Core.Entidades.Partido", null)
+                        .WithMany()
+                        .HasForeignKey("PartidoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("RefAnalysis.Core.Entidades.Partido", b =>
+                {
+                    b.HasOne("RefAnalysis.Core.Entidades.Arbitro", null)
+                        .WithMany()
+                        .HasForeignKey("Arbitro1Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("RefAnalysis.Core.Entidades.Arbitro", null)
+                        .WithMany()
+                        .HasForeignKey("Arbitro2Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("RefAnalysis.Core.Entidades.Categoria", null)
+                        .WithMany()
+                        .HasForeignKey("CategoriaId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("RefAnalysis.Core.Entidades.Competicion", null)
+                        .WithMany()
+                        .HasForeignKey("CompeticionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("RefAnalysis.Core.Entidades.Equipo", null)
+                        .WithMany()
+                        .HasForeignKey("EquipoLocalId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("RefAnalysis.Core.Entidades.Equipo", null)
+                        .WithMany()
+                        .HasForeignKey("EquipoVisitanteId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+#pragma warning restore 612, 618
+        }
+    }
+}
+````
+
+---
+
+## Archivo: `src/RefAnalysis.Infrastructure/Persistencia/PartidoConfiguracion.cs`
+
+``csharp
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using RefAnalysis.Core.Entidades;
+
+namespace RefAnalysis.Infrastructure.Persistencia;
+
+public sealed class PartidoConfiguracion : IEntityTypeConfiguration<Partido>
+{
+    public void Configure(EntityTypeBuilder<Partido> builder)
+    {
+        builder.ToTable("Partidos");
+        builder.HasKey(p => p.Id);
+
+        builder.Property(p => p.JornadaORonda).HasMaxLength(100);
+
+        builder.HasOne<Equipo>()
+            .WithMany()
+            .HasForeignKey(p => p.EquipoLocalId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne<Equipo>()
+            .WithMany()
+            .HasForeignKey(p => p.EquipoVisitanteId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne<Categoria>()
+            .WithMany()
+            .HasForeignKey(p => p.CategoriaId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne<Competicion>()
+            .WithMany()
+            .HasForeignKey(p => p.CompeticionId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne<Arbitro>()
+            .WithMany()
+            .HasForeignKey(p => p.Arbitro1Id)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne<Arbitro>()
+            .WithMany()
+            .HasForeignKey(p => p.Arbitro2Id)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasIndex(p => p.Fecha);
+    }
+}
+````
+
+---
+
+## Archivo: `src/RefAnalysis.Infrastructure/Persistencia/RefAnalysisDbContext.cs`
+
+``csharp
+using Microsoft.EntityFrameworkCore;
+using RefAnalysis.Core.Entidades;
+
+namespace RefAnalysis.Infrastructure.Persistencia;
+
+public class RefAnalysisDbContext : DbContext
+{
+    public RefAnalysisDbContext(DbContextOptions<RefAnalysisDbContext> opciones)
+        : base(opciones)
+    {
+    }
+
+    public DbSet<Clip> Clips => Set<Clip>();
+
+    public DbSet<Partido> Partidos => Set<Partido>();
+
+    public DbSet<Equipo> Equipos => Set<Equipo>();
+
+    public DbSet<Categoria> Categorias => Set<Categoria>();
+
+    public DbSet<Competicion> Competiciones => Set<Competicion>();
+
+    public DbSet<Federacion> Federaciones => Set<Federacion>();
+
+    public DbSet<Arbitro> Arbitros => Set<Arbitro>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(RefAnalysisDbContext).Assembly);
+    }
+}
+````
+
+---
+
+## Archivo: `src/RefAnalysis.Infrastructure/Persistencia/RefAnalysisDbContextFactory.cs`
+
+``csharp
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Design;
+
+namespace RefAnalysis.Infrastructure.Persistencia;
+
+/// <summary>
+/// Permite a las herramientas de diseño de EF Core crear el contexto sin depender de la aplicación.
+/// </summary>
+public sealed class RefAnalysisDbContextFactory : IDesignTimeDbContextFactory<RefAnalysisDbContext>
+{
+    public RefAnalysisDbContext CreateDbContext(string[] args)
+    {
+        var opciones = new DbContextOptionsBuilder<RefAnalysisDbContext>()
+            .UseSqlite($"Data Source={BaseDatosRefAnalysis.PrepararRutaPorDefecto()}")
+            .Options;
+
+        return new RefAnalysisDbContext(opciones);
+    }
 }
 ````
 
@@ -1049,6 +3817,10 @@ public class Class1
     <ProjectReference Include="..\RefAnalysis.Core\RefAnalysis.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.*" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -1056,6 +3828,537 @@ public class Class1
   </PropertyGroup>
 
 </Project>
+````
+
+---
+
+## Archivo: `tests/RefAnalysis.Tests/Dominio/CatalogoTests.cs`
+
+``csharp
+using RefAnalysis.Core.Entidades;
+
+namespace RefAnalysis.Tests.Dominio;
+
+public class CatalogoTests
+{
+    [Fact]
+    public void Equipo_con_nombre_vacio_lanza_excepcion()
+    {
+        Assert.Throws<ArgumentException>(() => new Equipo("  "));
+    }
+
+    [Fact]
+    public void Equipo_normaliza_el_nombre_y_empieza_activo()
+    {
+        var equipo = new Equipo("  BM Gijón  ");
+
+        Assert.Equal("BM Gijón", equipo.Nombre);
+        Assert.True(equipo.Activo);
+        Assert.NotEqual(Guid.Empty, equipo.Id);
+    }
+
+    [Fact]
+    public void Renombrar_con_nombre_vacio_conserva_el_nombre_anterior()
+    {
+        var categoria = new Categoria("Senior");
+
+        Assert.Throws<ArgumentException>(() => categoria.Renombrar(""));
+        Assert.Equal("Senior", categoria.Nombre);
+    }
+
+    [Fact]
+    public void Desactivar_y_reactivar_no_cambia_el_identificador()
+    {
+        var competicion = new Competicion("Liga");
+        var id = competicion.Id;
+
+        competicion.Desactivar();
+        Assert.False(competicion.Activo);
+
+        competicion.Activar();
+        Assert.True(competicion.Activo);
+        Assert.Equal(id, competicion.Id);
+    }
+
+    [Fact]
+    public void Arbitro_solo_con_nombre_deja_los_opcionales_vacios()
+    {
+        var arbitro = new Arbitro("Ana");
+
+        Assert.Equal("Ana", arbitro.Nombre);
+        Assert.Null(arbitro.Apellidos);
+        Assert.Null(arbitro.FederacionId);
+        Assert.Null(arbitro.CategoriaId);
+    }
+
+    [Fact]
+    public void Arbitro_normaliza_apellidos_vacios_a_nulo()
+    {
+        var arbitro = new Arbitro("Ana", "   ");
+
+        Assert.Null(arbitro.Apellidos);
+    }
+
+    [Fact]
+    public void Arbitro_permite_asignar_federacion_y_categoria()
+    {
+        var federacion = Guid.NewGuid();
+        var categoria = Guid.NewGuid();
+        var arbitro = new Arbitro("Ana", "Pérez");
+
+        arbitro.AsignarFederacion(federacion);
+        arbitro.AsignarCategoria(categoria);
+
+        Assert.Equal(federacion, arbitro.FederacionId);
+        Assert.Equal(categoria, arbitro.CategoriaId);
+    }
+}
+````
+
+---
+
+## Archivo: `tests/RefAnalysis.Tests/Dominio/ClipTests.cs`
+
+``csharp
+using RefAnalysis.Core.Entidades;
+using RefAnalysis.Core.Estados;
+
+namespace RefAnalysis.Tests.Dominio;
+
+public class ClipTests
+{
+    private static readonly DateTimeOffset Ahora = new(2026, 12, 7, 10, 0, 0, TimeSpan.Zero);
+    private const string HuellaValida = "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855";
+
+    [Fact]
+    public void Crear_clip_toma_el_nombre_del_archivo_de_la_ruta()
+    {
+        var clip = new Clip(@"D:\Videos\Partido\accion_01.mp4", Ahora);
+
+        Assert.Equal("accion_01.mp4", clip.NombreOriginal);
+        Assert.Equal("accion_01.mp4", clip.NombreActual);
+        Assert.Equal(@"D:\Videos\Partido\accion_01.mp4", clip.RutaOriginal);
+        Assert.Equal(clip.RutaOriginal, clip.RutaActual);
+    }
+
+    [Fact]
+    public void Crear_clip_nace_sin_clasificar_con_huella_pendiente_y_sin_partido()
+    {
+        var clip = new Clip(@"D:\Videos\accion_01.mp4", Ahora);
+
+        Assert.NotEqual(Guid.Empty, clip.Id);
+        Assert.Equal(EstadoClasificacion.SinClasificar, clip.EstadoDeClasificacion);
+        Assert.Equal(EstadoHuella.Pendiente, clip.EstadoDeHuella);
+        Assert.Null(clip.ContenidoSha256);
+        Assert.Null(clip.PartidoId);
+        Assert.Equal(Ahora, clip.CreadoEn);
+        Assert.Equal(Ahora, clip.ActualizadoEn);
+    }
+
+    [Fact]
+    public void Crear_clip_con_ruta_vacia_lanza_excepcion()
+    {
+        Assert.Throws<ArgumentException>(() => new Clip("   ", Ahora));
+    }
+
+    [Fact]
+    public void Crear_clip_con_ruta_de_carpeta_lanza_excepcion()
+    {
+        Assert.Throws<ArgumentException>(() => new Clip(@"D:\Videos\", Ahora));
+    }
+
+    [Fact]
+    public void Cambiar_estado_actualiza_el_estado_y_la_fecha_de_modificacion()
+    {
+        var clip = new Clip(@"D:\Videos\accion_01.mp4", Ahora);
+        var despues = Ahora.AddMinutes(5);
+
+        clip.CambiarEstado(EstadoClasificacion.Dudoso, despues);
+
+        Assert.Equal(EstadoClasificacion.Dudoso, clip.EstadoDeClasificacion);
+        Assert.Equal(despues, clip.ActualizadoEn);
+        Assert.Equal(Ahora, clip.CreadoEn);
+    }
+
+    [Fact]
+    public void Asignar_huella_valida_la_guarda_en_minusculas_y_marca_calculada()
+    {
+        var clip = new Clip(@"D:\Videos\accion_01.mp4", Ahora);
+
+        clip.AsignarHuella(HuellaValida, Ahora);
+
+        Assert.Equal(HuellaValida.ToLowerInvariant(), clip.ContenidoSha256);
+        Assert.Equal(EstadoHuella.Calculado, clip.EstadoDeHuella);
+    }
+
+    [Fact]
+    public void Asignar_huella_demasiado_corta_lanza_excepcion_y_no_cambia_el_clip()
+    {
+        var clip = new Clip(@"D:\Videos\accion_01.mp4", Ahora);
+
+        Assert.Throws<ArgumentException>(() => clip.AsignarHuella("abc123", Ahora));
+
+        Assert.Null(clip.ContenidoSha256);
+        Assert.Equal(EstadoHuella.Pendiente, clip.EstadoDeHuella);
+    }
+
+    [Fact]
+    public void Asignar_huella_con_caracteres_no_hexadecimales_lanza_excepcion()
+    {
+        var clip = new Clip(@"D:\Videos\accion_01.mp4", Ahora);
+        var noHexadecimal = new string('g', 64);
+
+        Assert.Throws<ArgumentException>(() => clip.AsignarHuella(noHexadecimal, Ahora));
+        Assert.Null(clip.ContenidoSha256);
+    }
+
+    [Fact]
+    public void Registrar_error_de_huella_marca_el_estado_de_error()
+    {
+        var clip = new Clip(@"D:\Videos\accion_01.mp4", Ahora);
+
+        clip.RegistrarErrorHuella(Ahora);
+
+        Assert.Equal(EstadoHuella.Error, clip.EstadoDeHuella);
+        Assert.Null(clip.ContenidoSha256);
+    }
+
+    [Fact]
+    public void Asociar_partido_admite_quitar_la_asociacion()
+    {
+        var clip = new Clip(@"D:\Videos\accion_01.mp4", Ahora);
+        var partidoId = Guid.NewGuid();
+
+        clip.AsociarPartido(partidoId, Ahora);
+        Assert.Equal(partidoId, clip.PartidoId);
+
+        clip.AsociarPartido(null, Ahora);
+        Assert.Null(clip.PartidoId);
+    }
+}
+````
+
+---
+
+## Archivo: `tests/RefAnalysis.Tests/Dominio/PartidoTests.cs`
+
+``csharp
+using RefAnalysis.Core.Entidades;
+
+namespace RefAnalysis.Tests.Dominio;
+
+public class PartidoTests
+{
+    private static DatosPartido SinDatos() =>
+        new(null, null, null, null, null, null, null, null);
+
+    [Fact]
+    public void Partido_sin_ningun_dato_es_valido()
+    {
+        var partido = new Partido(SinDatos());
+
+        Assert.NotEqual(Guid.Empty, partido.Id);
+        Assert.Null(partido.EquipoLocalId);
+        Assert.Null(partido.Arbitro1Id);
+        Assert.Null(partido.JornadaORonda);
+    }
+
+    [Fact]
+    public void Equipo_local_y_visitante_iguales_lanza_excepcion()
+    {
+        var equipo = Guid.NewGuid();
+        var datos = SinDatos() with { EquipoLocalId = equipo, EquipoVisitanteId = equipo };
+
+        Assert.Throws<ArgumentException>(() => new Partido(datos));
+    }
+
+    [Fact]
+    public void Mismo_arbitro_en_ambas_posiciones_lanza_excepcion()
+    {
+        var arbitro = Guid.NewGuid();
+        var datos = SinDatos() with { Arbitro1Id = arbitro, Arbitro2Id = arbitro };
+
+        Assert.Throws<ArgumentException>(() => new Partido(datos));
+    }
+
+    [Fact]
+    public void Un_solo_arbitro_informado_es_valido()
+    {
+        var partido = new Partido(SinDatos() with { Arbitro1Id = Guid.NewGuid() });
+
+        Assert.NotNull(partido.Arbitro1Id);
+        Assert.Null(partido.Arbitro2Id);
+    }
+
+    [Fact]
+    public void Jornada_vacia_se_guarda_como_nula_y_sin_espacios()
+    {
+        var partido = new Partido(SinDatos() with { JornadaORonda = "   " });
+        Assert.Null(partido.JornadaORonda);
+
+        partido.Actualizar(SinDatos() with { JornadaORonda = "  Jornada 3  " });
+        Assert.Equal("Jornada 3", partido.JornadaORonda);
+    }
+
+    [Fact]
+    public void Actualizar_guarda_fecha_y_competicion()
+    {
+        var competicion = Guid.NewGuid();
+        var fecha = new DateOnly(2026, 12, 7);
+        var partido = new Partido(SinDatos());
+
+        partido.Actualizar(SinDatos() with { CompeticionId = competicion, Fecha = fecha });
+
+        Assert.Equal(competicion, partido.CompeticionId);
+        Assert.Equal(fecha, partido.Fecha);
+    }
+
+    [Fact]
+    public void Actualizar_con_datos_invalidos_conserva_los_datos_anteriores()
+    {
+        var local = Guid.NewGuid();
+        var partido = new Partido(SinDatos() with { EquipoLocalId = local });
+        var mismo = Guid.NewGuid();
+
+        Assert.Throws<ArgumentException>(() =>
+            partido.Actualizar(SinDatos() with { EquipoLocalId = mismo, EquipoVisitanteId = mismo }));
+
+        Assert.Equal(local, partido.EquipoLocalId);
+    }
+}
+````
+
+---
+
+## Archivo: `tests/RefAnalysis.Tests/Persistencia/BaseDatosTemporal.cs`
+
+``csharp
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using RefAnalysis.Infrastructure.Persistencia;
+
+namespace RefAnalysis.Tests.Persistencia;
+
+/// <summary>
+/// Base de datos SQLite temporal para pruebas. Se borra al terminar.
+/// </summary>
+public sealed class BaseDatosTemporal : IDisposable
+{
+    private readonly string _ruta = Path.Combine(
+        Path.GetTempPath(),
+        $"refanalysis-test-{Guid.NewGuid():N}.db");
+
+    private SqliteConnection? _conexion;
+
+    public string Ruta => _ruta;
+
+    public RefAnalysisDbContext CrearContexto()
+    {
+        _conexion ??= AbrirConexion();
+
+        var opciones = new DbContextOptionsBuilder<RefAnalysisDbContext>()
+            .UseSqlite(_conexion)
+            .Options;
+
+        return new RefAnalysisDbContext(opciones);
+    }
+
+    private SqliteConnection AbrirConexion()
+    {
+        var conexion = new SqliteConnection($"Data Source={_ruta}");
+        conexion.Open();
+
+        // Activamos las claves externas para que SQLite rechace referencias a registros inexistentes.
+        using var pragma = conexion.CreateCommand();
+        pragma.CommandText = "PRAGMA foreign_keys = ON;";
+        pragma.ExecuteNonQuery();
+
+        return conexion;
+    }
+
+    public void Dispose()
+    {
+        _conexion?.Dispose();
+
+        // Liberamos el archivo antes de borrarlo, porque Windows no permite borrar un archivo en uso.
+        SqliteConnection.ClearAllPools();
+        if (File.Exists(_ruta))
+        {
+            File.Delete(_ruta);
+        }
+    }
+}
+````
+
+---
+
+## Archivo: `tests/RefAnalysis.Tests/Persistencia/PersistenciaTests.cs`
+
+``csharp
+using Microsoft.EntityFrameworkCore;
+using RefAnalysis.Core.Entidades;
+using RefAnalysis.Core.Estados;
+using RefAnalysis.Infrastructure.Persistencia;
+
+namespace RefAnalysis.Tests.Persistencia;
+
+public class PersistenciaTests
+{
+    private static readonly DateTimeOffset Ahora = new(2026, 12, 7, 10, 0, 0, TimeSpan.Zero);
+    private const string HuellaValida = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+
+    private static async Task<RefAnalysisDbContext> CrearMigradoAsync(BaseDatosTemporal bd)
+    {
+        var contexto = bd.CrearContexto();
+        await contexto.Database.MigrateAsync();
+        return contexto;
+    }
+
+    [Fact]
+    public async Task Migrar_crea_las_tablas_y_puede_repetirse()
+    {
+        using var bd = new BaseDatosTemporal();
+
+        await using (var ctx = await CrearMigradoAsync(bd))
+        {
+            Assert.Equal(0, await ctx.Clips.CountAsync());
+        }
+
+        // Una segunda migración sobre la misma base no debe fallar.
+        await using var ctx2 = await CrearMigradoAsync(bd);
+        Assert.Equal(0, await ctx2.Partidos.CountAsync());
+    }
+
+    [Fact]
+    public async Task Clip_se_guarda_y_se_recupera_con_su_huella_y_estados()
+    {
+        using var bd = new BaseDatosTemporal();
+        var clip = new Clip(@"D:\Videos\accion_01.mp4", Ahora);
+        clip.AsignarHuella(HuellaValida, Ahora);
+        clip.CambiarEstado(EstadoClasificacion.Dudoso, Ahora);
+
+        await using (var ctx = await CrearMigradoAsync(bd))
+        {
+            ctx.Clips.Add(clip);
+            await ctx.SaveChangesAsync();
+        }
+
+        await using var lectura = bd.CrearContexto();
+        var recuperado = await lectura.Clips.SingleAsync(c => c.Id == clip.Id);
+
+        Assert.Equal(@"D:\Videos\accion_01.mp4", recuperado.RutaOriginal);
+        Assert.Equal(HuellaValida.ToLowerInvariant(), recuperado.ContenidoSha256);
+        Assert.Equal(EstadoHuella.Calculado, recuperado.EstadoDeHuella);
+        Assert.Equal(EstadoClasificacion.Dudoso, recuperado.EstadoDeClasificacion);
+        Assert.Equal(Ahora, recuperado.CreadoEn);
+    }
+
+    [Fact]
+    public async Task Partido_sin_datos_se_guarda_y_se_recupera()
+    {
+        using var bd = new BaseDatosTemporal();
+        var partido = new Partido(new DatosPartido(null, null, null, null, null, null, null, null));
+
+        await using (var ctx = await CrearMigradoAsync(bd))
+        {
+            ctx.Partidos.Add(partido);
+            await ctx.SaveChangesAsync();
+        }
+
+        await using var lectura = bd.CrearContexto();
+        var recuperado = await lectura.Partidos.SingleAsync(p => p.Id == partido.Id);
+
+        Assert.Null(recuperado.Fecha);
+        Assert.Null(recuperado.EquipoLocalId);
+        Assert.Null(recuperado.JornadaORonda);
+    }
+
+    [Fact]
+    public async Task Partido_con_catalogos_guarda_fecha_jornada_y_referencias()
+    {
+        using var bd = new BaseDatosTemporal();
+        var local = new Equipo("BM Gijón");
+        var visitante = new Equipo("BM Oviedo");
+        var competicion = new Competicion("Liga");
+        var partido = new Partido(new DatosPartido(
+            local.Id, visitante.Id, null, competicion.Id,
+            new DateOnly(2026, 12, 7), "Jornada 3", null, null));
+
+        await using (var ctx = await CrearMigradoAsync(bd))
+        {
+            ctx.AddRange(local, visitante, competicion);
+            await ctx.SaveChangesAsync();
+
+            ctx.Partidos.Add(partido);
+            await ctx.SaveChangesAsync();
+        }
+
+        await using var lectura = bd.CrearContexto();
+        var recuperado = await lectura.Partidos.SingleAsync(p => p.Id == partido.Id);
+
+        Assert.Equal(local.Id, recuperado.EquipoLocalId);
+        Assert.Equal(visitante.Id, recuperado.EquipoVisitanteId);
+        Assert.Equal(competicion.Id, recuperado.CompeticionId);
+        Assert.Equal(new DateOnly(2026, 12, 7), recuperado.Fecha);
+        Assert.Equal("Jornada 3", recuperado.JornadaORonda);
+    }
+
+    [Fact]
+    public async Task Partido_con_equipo_inexistente_se_rechaza()
+    {
+        using var bd = new BaseDatosTemporal();
+        await using var ctx = await CrearMigradoAsync(bd);
+
+        var partido = new Partido(new DatosPartido(Guid.NewGuid(), null, null, null, null, null, null, null));
+        ctx.Partidos.Add(partido);
+
+        await Assert.ThrowsAsync<DbUpdateException>(() => ctx.SaveChangesAsync());
+    }
+
+    [Fact]
+    public async Task Arbitro_guarda_su_federacion()
+    {
+        using var bd = new BaseDatosTemporal();
+        var federacion = new Federacion("Federación Asturiana");
+        var arbitro = new Arbitro("Ana", "Pérez", federacion.Id);
+
+        await using (var ctx = await CrearMigradoAsync(bd))
+        {
+            ctx.AddRange(federacion, arbitro);
+            await ctx.SaveChangesAsync();
+        }
+
+        await using var lectura = bd.CrearContexto();
+        var recuperado = await lectura.Arbitros.SingleAsync(a => a.Id == arbitro.Id);
+
+        Assert.Equal("Pérez", recuperado.Apellidos);
+        Assert.Equal(federacion.Id, recuperado.FederacionId);
+    }
+
+    [Fact]
+    public async Task Desactivar_un_catalogo_se_persiste()
+    {
+        using var bd = new BaseDatosTemporal();
+        var equipo = new Equipo("BM Gijón");
+
+        await using (var ctx = await CrearMigradoAsync(bd))
+        {
+            ctx.Equipos.Add(equipo);
+            await ctx.SaveChangesAsync();
+        }
+
+        await using (var ctx = bd.CrearContexto())
+        {
+            var cargado = await ctx.Equipos.SingleAsync(e => e.Id == equipo.Id);
+            cargado.Desactivar();
+            await ctx.SaveChangesAsync();
+        }
+
+        await using var lectura = bd.CrearContexto();
+        var recuperado = await lectura.Equipos.SingleAsync(e => e.Id == equipo.Id);
+        Assert.False(recuperado.Activo);
+    }
+}
 ````
 
 ---
