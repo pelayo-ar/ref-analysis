@@ -26,4 +26,17 @@ public sealed class ModeloTests : IDisposable
         Assert.Equal(tabla, entidad.GetTableName());
         Assert.NotNull(entidad.FindPrimaryKey());
     }
+
+    [Fact]
+    public void NodoEtiquetaSeMapeaConPadreEIndicesDeHermanos()
+    {
+        using var contexto = _baseDatos.CrearContexto();
+
+        var entidad = contexto.Model.FindEntityType(typeof(NodoEtiqueta));
+
+        Assert.NotNull(entidad);
+        Assert.Equal("NodosEtiqueta", entidad.GetTableName());
+        Assert.Single(entidad.GetForeignKeys());
+        Assert.Equal(2, entidad.GetIndexes().Count());
+    }
 }

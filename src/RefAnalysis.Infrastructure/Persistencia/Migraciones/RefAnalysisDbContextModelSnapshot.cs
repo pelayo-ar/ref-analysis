@@ -200,6 +200,40 @@ namespace RefAnalysis.Infrastructure.Persistencia.Migraciones
                     b.ToTable("Federaciones", (string)null);
                 });
 
+            modelBuilder.Entity("RefAnalysis.Core.Entidades.NodoEtiqueta", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT")
+                        .UseCollation("NOCASE");
+
+                    b.Property<int>("Orden")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid?>("PadreId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Nombre")
+                        .IsUnique()
+                        .HasFilter("\"PadreId\" IS NULL");
+
+                    b.HasIndex("PadreId", "Nombre")
+                        .IsUnique()
+                        .HasFilter("\"PadreId\" IS NOT NULL");
+
+                    b.ToTable("NodosEtiqueta", (string)null);
+                });
+
             modelBuilder.Entity("RefAnalysis.Core.Entidades.Partido", b =>
                 {
                     b.Property<Guid>("Id")
@@ -268,6 +302,14 @@ namespace RefAnalysis.Infrastructure.Persistencia.Migraciones
                     b.HasOne("RefAnalysis.Core.Entidades.Partido", null)
                         .WithMany()
                         .HasForeignKey("PartidoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("RefAnalysis.Core.Entidades.NodoEtiqueta", b =>
+                {
+                    b.HasOne("RefAnalysis.Core.Entidades.NodoEtiqueta", null)
+                        .WithMany()
+                        .HasForeignKey("PadreId")
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 
