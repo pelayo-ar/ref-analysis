@@ -12,13 +12,12 @@ public abstract class CatalogoConfiguracion<T>(string tabla) : IEntityTypeConfig
         builder.ToTable(tabla);
         builder.HasKey(e => e.Id);
 
-        // Sin distinguir mayúsculas: «Club» y «club» son el mismo elemento.
         builder.Property(e => e.Nombre)
             .IsRequired()
-            .HasMaxLength(200)
-            .UseCollation("NOCASE");
+            .HasMaxLength(200);
 
-        // El índice único cubre también los elementos desactivados.
-        builder.HasIndex(e => e.Nombre).IsUnique();
+        // La unicidad se garantiza sobre la clave comparable, no sobre el nombre visible.
+        builder.Property<string?>(RefAnalysisDbContext.PropiedadClaveNombre).HasMaxLength(200);
+        builder.HasIndex(RefAnalysisDbContext.PropiedadClaveNombre).IsUnique();
     }
 }

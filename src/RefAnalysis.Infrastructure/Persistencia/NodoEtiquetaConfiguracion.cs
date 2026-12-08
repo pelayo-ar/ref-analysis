@@ -5,7 +5,7 @@ using RefAnalysis.Core.Entidades;
 namespace RefAnalysis.Infrastructure.Persistencia;
 
 /// <summary>
-/// Configura el árbol de etiquetas. No hereda de CatalogoConfiguracion, porque aquí la unicidad es entre hermanos y no global.
+/// Configura el árbol de etiquetas. La unicidad es entre hermanos, así que no hereda de CatalogoConfiguracion.
 /// </summary>
 public sealed class NodoEtiquetaConfiguracion : IEntityTypeConfiguration<NodoEtiqueta>
 {
@@ -16,23 +16,24 @@ public sealed class NodoEtiquetaConfiguracion : IEntityTypeConfiguration<NodoEti
 
         builder.Property(n => n.Nombre)
             .IsRequired()
-            .HasMaxLength(200)
-            .UseCollation("NOCASE");
+            .HasMaxLength(200);
 
         builder.Property(n => n.Orden).IsRequired();
+
+        builder.Property<string?>(RefAnalysisDbContext.PropiedadClaveNombre).HasMaxLength(200);
 
         builder.HasOne<NodoEtiqueta>()
             .WithMany()
             .HasForeignKey(n => n.PadreId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // Hermanos con el mismo nombre bajo el mismo padre.
-        builder.HasIndex(n => new { n.PadreId, n.Nombre })
+        // Hermanos con la misma clave bajo el mismo padre.
+        builder.HasIndex("PadreId", RefAnalysisDbContext.PropiedadClaveNombre)
             .IsUnique()
             .HasFilter("\"PadreId\" IS NOT NULL");
 
-        // Raíces: SQLite considera distintos los NULL, así que este índice parcial compara las raíces entre sí.
-        builder.HasIndex(n => n.Nombre)
+        // Raíces entre sí: SQLite considera distintos los NULL, así que este índice parcial las compara.
+        builder.HasIndex(RefAnalysisDbContext.PropiedadClaveNombre)
             .IsUnique()
             .HasFilter("\"PadreId\" IS NULL");
     }

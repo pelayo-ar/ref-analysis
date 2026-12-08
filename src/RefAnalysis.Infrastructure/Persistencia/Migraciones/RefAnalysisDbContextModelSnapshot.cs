@@ -33,23 +33,26 @@ namespace RefAnalysis.Infrastructure.Persistencia.Migraciones
                     b.Property<Guid?>("CategoriaId")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("ClaveNombre")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
                     b.Property<Guid?>("FederacionId")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(200)
-                        .HasColumnType("TEXT")
-                        .UseCollation("NOCASE");
+                        .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
                     b.HasIndex("CategoriaId");
 
-                    b.HasIndex("FederacionId");
-
-                    b.HasIndex("Nombre")
+                    b.HasIndex("ClaveNombre")
                         .IsUnique();
+
+                    b.HasIndex("FederacionId");
 
                     b.ToTable("Arbitros", (string)null);
                 });
@@ -63,15 +66,18 @@ namespace RefAnalysis.Infrastructure.Persistencia.Migraciones
                     b.Property<bool>("Activo")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("ClaveNombre")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(200)
-                        .HasColumnType("TEXT")
-                        .UseCollation("NOCASE");
+                        .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Nombre")
+                    b.HasIndex("ClaveNombre")
                         .IsUnique();
 
                     b.ToTable("Categorias", (string)null);
@@ -140,15 +146,18 @@ namespace RefAnalysis.Infrastructure.Persistencia.Migraciones
                     b.Property<bool>("Activo")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("ClaveNombre")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(200)
-                        .HasColumnType("TEXT")
-                        .UseCollation("NOCASE");
+                        .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Nombre")
+                    b.HasIndex("ClaveNombre")
                         .IsUnique();
 
                     b.ToTable("Competiciones", (string)null);
@@ -163,15 +172,18 @@ namespace RefAnalysis.Infrastructure.Persistencia.Migraciones
                     b.Property<bool>("Activo")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("ClaveNombre")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(200)
-                        .HasColumnType("TEXT")
-                        .UseCollation("NOCASE");
+                        .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Nombre")
+                    b.HasIndex("ClaveNombre")
                         .IsUnique();
 
                     b.ToTable("Equipos", (string)null);
@@ -186,15 +198,18 @@ namespace RefAnalysis.Infrastructure.Persistencia.Migraciones
                     b.Property<bool>("Activo")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("ClaveNombre")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(200)
-                        .HasColumnType("TEXT")
-                        .UseCollation("NOCASE");
+                        .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Nombre")
+                    b.HasIndex("ClaveNombre")
                         .IsUnique();
 
                     b.ToTable("Federaciones", (string)null);
@@ -209,11 +224,14 @@ namespace RefAnalysis.Infrastructure.Persistencia.Migraciones
                     b.Property<bool>("Activo")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("ClaveNombre")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(200)
-                        .HasColumnType("TEXT")
-                        .UseCollation("NOCASE");
+                        .HasColumnType("TEXT");
 
                     b.Property<int>("Orden")
                         .HasColumnType("INTEGER");
@@ -223,11 +241,11 @@ namespace RefAnalysis.Infrastructure.Persistencia.Migraciones
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Nombre")
+                    b.HasIndex("ClaveNombre")
                         .IsUnique()
                         .HasFilter("\"PadreId\" IS NULL");
 
-                    b.HasIndex("PadreId", "Nombre")
+                    b.HasIndex("PadreId", "ClaveNombre")
                         .IsUnique()
                         .HasFilter("\"PadreId\" IS NOT NULL");
 

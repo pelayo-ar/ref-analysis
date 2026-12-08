@@ -138,22 +138,23 @@ public sealed class ServicioArbolEtiquetas(IRepositorioNodosEtiqueta repositorio
         ?? throw new OperacionArbolNoPermitidaException("El elemento ya no existe. Actualice la lista.");
 
     private static IEnumerable<NodoEtiqueta> Hijos(IEnumerable<NodoEtiqueta> todos, Guid? padreId) =>
-        todos
-            .Where(n => n.PadreId == padreId)
-            .OrderBy(n => n.Orden)
-            .ThenBy(n => n.Nombre, StringComparer.OrdinalIgnoreCase);
+    todos
+        .Where(n => n.PadreId == padreId)
+        .OrderBy(n => n.Orden)
+        .ThenBy(n => n.Nombre, ClaveNombre.Orden);
 
     private static int SiguienteOrden(IEnumerable<NodoEtiqueta> todos, Guid? padreId) =>
         Hijos(todos, padreId).Select(n => n.Orden).DefaultIfEmpty(-1).Max() + 1;
 
     private static void ComprobarNombreLibre(
-        IEnumerable<NodoEtiqueta> todos,
-        Guid? padreId,
-        string nombre,
-        Guid idIgnorado)
+    IEnumerable<NodoEtiqueta> todos,
+    Guid? padreId,
+    string nombre,
+    Guid idIgnorado)
     {
+        var clave = ClaveNombre.De(nombre);
         var existente = Hijos(todos, padreId).FirstOrDefault(n =>
-            n.Id != idIgnorado && string.Equals(n.Nombre, nombre, StringComparison.OrdinalIgnoreCase));
+            n.Id != idIgnorado && ClaveNombre.De(n.Nombre) == clave);
 
         if (existente is not null)
         {

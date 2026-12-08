@@ -10,20 +10,25 @@ public sealed class RepositorioCatalogo<T>(IDbContextFactory<RefAnalysisDbContex
 {
     public async Task<IReadOnlyList<T>> ObtenerTodosAsync(CancellationToken ct = default)
     {
-        // Un contexto corto por operación: no compartimos el DbContext entre llamadas.
         await using var contexto = fabrica.CreateDbContext();
-        return await contexto.Set<T>()
+        var elementos = await contexto.Set<T>()
             .AsNoTracking()
-            .OrderBy(e => e.Nombre)
             .ToListAsync(ct);
+
+        // SQLite ordena por código Unicode y dejaría la Ñ y las mayúsculas fuera de sitio, así que ordenamos aquí.
+        return elementos.OrderBy(e => e.Nombre, ClaveNombre.Orden).ToList();
     }
 
     public async Task<T?> ObtenerPorNombreAsync(string nombre, CancellationToken ct = default)
     {
+        var clave = ClaveNombre.De(nombre);
+
         await using var contexto = fabrica.CreateDbContext();
         return await contexto.Set<T>()
             .AsNoTracking()
-            .FirstOrDefaultAsync(e => e.Nombre == nombre, ct);
+            .FirstOrDefaultAsync(
+                e => EF.Property<string?>(e, RefAnalysisDbContext.PropiedadClaveNombre) == clave,
+                ct);
     }
 
     public async Task AgregarAsync(T elemento, CancellationToken ct = default)

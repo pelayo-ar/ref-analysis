@@ -39,8 +39,10 @@ public static class BaseDatosRefAnalysis
             .UseSqlite($"Data Source={rutaArchivo}")
             .Options;
 
-        // Un contexto de corta duración, para no compartir una instancia en toda la aplicación.
         await using var contexto = new RefAnalysisDbContext(opciones);
         await contexto.Database.MigrateAsync();
+
+        // Rellenamos las claves de las filas anteriores a la columna. Si ya están completas, no hace nada.
+        await contexto.CompletarClavesNombreAsync();
     }
 }
