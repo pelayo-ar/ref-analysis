@@ -163,6 +163,55 @@ namespace RefAnalysis.Infrastructure.Persistencia.Migraciones
                     b.ToTable("Competiciones", (string)null);
                 });
 
+            modelBuilder.Entity("RefAnalysis.Core.Entidades.DefinicionAtributo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Ambito")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ClaveNombre")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Descripcion")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("EsObligatorio")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Orden")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("PermiteValoresPersonalizados")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClaveNombre")
+                        .IsUnique();
+
+                    b.ToTable("Atributos", (string)null);
+                });
+
             modelBuilder.Entity("RefAnalysis.Core.Entidades.Equipo", b =>
                 {
                     b.Property<Guid>("Id")
@@ -252,6 +301,38 @@ namespace RefAnalysis.Infrastructure.Persistencia.Migraciones
                     b.ToTable("NodosEtiqueta", (string)null);
                 });
 
+            modelBuilder.Entity("RefAnalysis.Core.Entidades.OpcionAtributo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ClaveNombre")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("DefinicionId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Orden")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DefinicionId", "ClaveNombre")
+                        .IsUnique();
+
+                    b.ToTable("OpcionesAtributo", (string)null);
+                });
+
             modelBuilder.Entity("RefAnalysis.Core.Entidades.Partido", b =>
                 {
                     b.Property<Guid>("Id")
@@ -329,6 +410,15 @@ namespace RefAnalysis.Infrastructure.Persistencia.Migraciones
                         .WithMany()
                         .HasForeignKey("PadreId")
                         .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("RefAnalysis.Core.Entidades.OpcionAtributo", b =>
+                {
+                    b.HasOne("RefAnalysis.Core.Entidades.DefinicionAtributo", null)
+                        .WithMany()
+                        .HasForeignKey("DefinicionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("RefAnalysis.Core.Entidades.Partido", b =>
