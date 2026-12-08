@@ -1,5 +1,7 @@
 ﻿using System.Windows;
 using RefAnalysis.App.ViewModels;
+using Microsoft.Extensions.DependencyInjection;
+using RefAnalysis.App.Vistas;
 
 namespace RefAnalysis.App;
 
@@ -12,5 +14,12 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         DataContext = modelo;
+    }
+
+    private void AbrirAtributos_Click(object sender, RoutedEventArgs e)
+    {
+        var ventana = ((App)Application.Current).Servicios.GetRequiredService<AtributosWindow>();
+        ventana.Owner = this;
+        ventana.Show();
     }
 }

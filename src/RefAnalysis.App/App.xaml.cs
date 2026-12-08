@@ -1,14 +1,15 @@
-﻿using System.Windows;
-using System.Windows.Threading;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using RefAnalysis.App.Administracion;
 using RefAnalysis.App.Diagnostico;
 using RefAnalysis.App.ViewModels;
+using RefAnalysis.App.Vistas;
 using RefAnalysis.Core.Contratos;
 using RefAnalysis.Core.Entidades;
 using RefAnalysis.Core.Servicios;
 using RefAnalysis.Infrastructure.Persistencia;
+using System.Windows;
+using System.Windows.Threading;
 
 namespace RefAnalysis.App;
 
@@ -56,6 +57,12 @@ public partial class App : Application
         base.OnExit(e);
     }
 
+    /// <summary>
+    /// Contenedor de dependencias, para abrir ventanas secundarias desde la interfaz.
+    /// </summary>
+    public IServiceProvider Servicios =>
+        _servicios ?? throw new InvalidOperationException("La aplicación todavía no está inicializada.");
+
     private void AlErrorNoControlado(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
         RegistroErrores.Registrar(e.Exception);
@@ -93,6 +100,11 @@ public partial class App : Application
 
         servicios.AddSingleton<MainWindowViewModel>();
         servicios.AddSingleton<MainWindow>();
+
+        servicios.AddSingleton<IRepositorioAtributos, RepositorioAtributos>();
+        servicios.AddSingleton<ServicioAtributos>();
+        servicios.AddTransient<AtributosViewModel>();
+        servicios.AddTransient<AtributosWindow>();
 
         return servicios.BuildServiceProvider();
     }
