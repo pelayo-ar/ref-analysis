@@ -1,7 +1,9 @@
 ﻿using System.Windows;
+using System.Windows.Threading;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using RefAnalysis.App.Administracion;
+using RefAnalysis.App.Diagnostico;
 using RefAnalysis.App.ViewModels;
 using RefAnalysis.Core.Contratos;
 using RefAnalysis.Core.Entidades;
@@ -21,6 +23,10 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        // Registramos los manejadores antes que nada, para que también cubran el arranque.
+        DispatcherUnhandledException += AlErrorNoControlado;
+        TaskScheduler.UnobservedTaskException += AlTareaNoObservada;
+
         try
         {
             // Migramos antes de crear la ventana, para que la interfaz nunca vea un esquema incompleto.
@@ -34,6 +40,7 @@ public partial class App : Application
         }
         catch (Exception ex)
         {
+            RegistroErrores.Registrar(ex);
             MessageBox.Show(
                 $"No se pudo preparar la base de datos local.\n\n{ex.Message}",
                 "Ref Analysis",
@@ -47,6 +54,26 @@ public partial class App : Application
     {
         _servicios?.Dispose();
         base.OnExit(e);
+    }
+
+    private void AlErrorNoControlado(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        RegistroErrores.Registrar(e.Exception);
+        MessageBox.Show(
+            $"Se ha producido un error inesperado.\n\n{e.Exception.Message}\n\n" +
+            $"El detalle se ha guardado en:\n{RegistroErrores.RutaFichero}",
+            "Ref Analysis",
+            MessageBoxButton.OK,
+            MessageBoxImage.Error);
+
+        // Evitamos el cierre para poder seguir trabajando; el registro conserva el detalle.
+        e.Handled = true;
+    }
+
+    private static void AlTareaNoObservada(object? sender, UnobservedTaskExceptionEventArgs e)
+    {
+        RegistroErrores.Registrar(e.Exception);
+        e.SetObserved();
     }
 
     private static ServiceProvider ConfigurarServicios(string ruta)

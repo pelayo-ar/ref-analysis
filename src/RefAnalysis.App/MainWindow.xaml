@@ -35,7 +35,7 @@
                       AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Nombre" Binding="{Binding Nombre}" Width="*" />
-                    <DataGridCheckBoxColumn Header="Activo" Binding="{Binding Activo}" />
+                    <DataGridCheckBoxColumn Header="Activo" Binding="{Binding Activo, Mode=OneWay}" IsReadOnly="True" />
                 </DataGrid.Columns>
             </DataGrid>
 
