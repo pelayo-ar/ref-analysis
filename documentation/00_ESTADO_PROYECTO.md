@@ -1,86 +1,75 @@
 # Estado del proyecto
 
 **Proyecto:** Ref Analysis
-**Versión documental:** 0.2
-**Estado:** Fase 2 completada. Incrementos 1 (dominio) y 2 (persistencia EF Core + SQLite) implementados y verificados en Windows. Siguiente: incremento 3 (catálogos y administración).
+**Versión documental:** 0.3
+**Estado:** 3.1 (catálogos) completada. Siguiente: 3.2 (árbol de etiquetas), pendiente de decisiones.
+
+## Entorno
+
+- Windows 11 x64, Visual Studio Community 2026, .NET SDK 10.0.401.
+- Core, Infrastructure y Tests en net10.0. App en net10.0-windows.
+- Paquetes: Microsoft.EntityFrameworkCore.Sqlite, Microsoft.EntityFrameworkCore.Design (solo App), CommunityToolkit.Mvvm, Microsoft.Extensions.DependencyInjection, xUnit.
+- Repositorio: https://github.com/pelayo-ar/ref-analysis. Carpeta local: AnalisisArbitral.
 
 ## Verificación
 
-- Fase 0: compilación y prueba de plantilla correctas.
-- Incremento 1 (dominio): compilación y pruebas de dominio correctas.
-- Incremento 2 (persistencia): compilación, pruebas correctas, migración `InicialSchema` generada y aplicada a `%LOCALAPPDATA%\RefAnalysis\refanalysis.db`. Una segunda aplicación no realiza cambios.
+- Fase 0: verificada.
+- Incremento 1 (dominio): verificado.
+- Incremento 2 (persistencia EF Core + SQLite): verificado. Migración InicialSchema aplicada.
+- 3.1 (catálogos): compila sin errores y pasan 48 de 48 pruebas. Pruebas manuales de interfaz: pendientes de confirmar.
 
-## Pendiente de revisar
+## Solución (estado real)
 
-- Comprobar en la fase 8 que `Microsoft.EntityFrameworkCore.Design` no se incluye en la publicación.
-- La aplicación todavía no migra la base de datos al arrancar. Se hará con la composición de dependencias de la primera pantalla.
-- Eliminar `UnitTest1.cs` y `Core/Class1.cs` cuando haya pruebas suficientes.
+**RefAnalysis.Core**
+- Entidades: ElementoCatalogo (base), Equipo, Categoria, Competicion, Federacion, Arbitro (apellidos, federación y categoría opcionales), Partido, Clip.
+- Estados: EstadoClasificacion, EstadoHuella.
+- Contratos: IRepositorioCatalogo<T>.
+- Servicios: ServicioCatalogo<T> (nombres únicos, desactivación lógica), NombreDuplicadoException.
 
-## Entorno confirmado por el usuario
+**RefAnalysis.Infrastructure**
+- Persistencia: RefAnalysisDbContext, RefAnalysisDbContextFactory, BaseDatosRefAnalysis (ruta en %LOCALAPPDATA%\RefAnalysis, migración idempotente), CatalogoConfiguracion<T> (NOCASE e índice único sobre Nombre), CatalogosConfiguracion (configuración concreta de los cinco catálogos), ClipConfiguracion, PartidoConfiguracion, RepositorioCatalogo<T>.
+- Migraciones: InicialSchema, IndicesNombreCatalogo.
 
-- Windows 11, x64.
-- Visual Studio Community 2026, versión 18.10.3.
-- .NET SDK 10.0.401.
-- MSBuild 18.9.11.
-- Runtime .NET 10.0.12.
-- `Microsoft.WindowsDesktop.App 10.0.12` instalado.
-- Plantilla WPF disponible (`dotnet new list wpf`).
-- Git 2.49.0.windows.1.
-- Proyecto dirigido a `net10.0` y aplicación WPF a `net10.0-windows`.
+**RefAnalysis.App**
+- App.xaml.cs: raíz de composición. Migra la base antes de mostrar la ventana.
+- MainWindow: menú Administración > Catálogos (Equipos, Categorías, Competiciones, Federaciones). Árbitros sin interfaz.
+- ViewModels/MainWindowViewModel, Administracion/AdministradorCatalogo<T> e IAdministradorCatalogo.
 
-## Solución
+**RefAnalysis.Tests**
+- Dominio: ClipTests, PartidoTests, CatalogoTests.
+- Persistencia: PersistenciaTests, ModeloTests, RepositorioCatalogoTests, InicializacionTests, BaseDatosTemporal, FabricaContextoTemporal.
+- Servicios: ServicioCatalogoTests, RepositorioEnMemoria.
 
-Solución `RefAnalysis.sln` con:
-- `src/RefAnalysis.App` (WPF). Sin cambios en este incremento.
-- `src/RefAnalysis.Core` (biblioteca de clases). Dominio del incremento 1.
-- `src/RefAnalysis.Infrastructure` (biblioteca de clases). Sin cambios: `Class1.cs` vacío.
-- `tests/RefAnalysis.Tests` (xUnit). Pruebas del dominio en `Dominio/`.
+## Decisiones
 
-Se conserva `UnitTest1.cs`, la prueba de plantilla, pendiente de eliminar cuando haya pruebas reales suficientes. Se conserva `Core/Class1.cs` por la misma razón.
+**Aprobadas**
+- ADR-001 a ADR-005, ADR-006 (catálogos configurables), ADR-007 (instalación autocontenida).
+- ADR-009: un archivo = un clip = una acción.
+- ADR-011: datos en %LOCALAPPDATA%\RefAnalysis.
+- ADR-014: no hay entidad Action.
+- ADR-015 (parcial): los árbitros se asignan al partido, no a la acción. Pendiente: qué son los «cambios de árbitro opcionales».
+- ADR-016: ningún campo de partido es obligatorio. Las etiquetas generan el nombre del fichero.
+- ADR-017: clases de dominio en español.
+- Nombres de catálogo únicos dentro de cada catálogo, también frente a elementos desactivados (criterio aprobado en 3.1).
+- Collation NOCASE para esos nombres (aplicada en 3.1).
 
-## Decisiones confirmadas por el usuario
+**Propuestas pendientes de aprobación formal**
+- ADR-018: campos añadidos por el observador en las plantillas. Reglas: referencia por identificador estable, atributos nuevos sin migración, segmentos vacíos omitidos con su separador, saneado de caracteres no válidos en Windows, temporada asignada al partido e introducida a mano.
 
-- Unidad de análisis MVP: un archivo = un clip = una acción (ADR-009, ADR-014).
-- Árbitros: se nombran en el partido si se conocen; la acción no registra el árbitro que decide (ADR-015).
-- Ningún campo de partido es obligatorio; las etiquetas generarán el nombre del fichero (ADR-016).
-- Ubicación de datos: `%LOCALAPPDATA%\RefAnalysis` (ADR-011).
-- Atributos dinámicos con tabla de valores y clave externa explícita hacia el clip.
-- Nombres de dominio en español (ADR-017).
-- Pendientes sin bloquear el esquema: formato de intercambio (ADR-010), asociación manual con huella distinta (ADR-012), plantillas personales en exportación (ADR-013).
+**Pendientes**
+- ADR-010: formato de intercambio (.refanalysis, sidecar o ambos).
+- ADR-012: asociación manual con huella distinta.
+- ADR-013: plantillas personales en exportación.
+- Decisiones de 3.2 (árbol de etiquetas).
 
-## Incremento 1 de la fase 2 (dominio)
+## Pendiente de revisión
 
-Implementado en `RefAnalysis.Core`, sin dependencias externas:
-- Enumeraciones `EstadoClasificacion` (sin clasificar, clasificado, dudoso) y `EstadoHuella` (pendiente, calculando, calculado, error).
-- Base `ElementoCatalogo`: identificador UUID, nombre validado y normalizado, activación y desactivación lógica.
-- Catálogos `Equipo`, `Categoria`, `Competicion`, `Federacion` y `Arbitro` (con federación y categoría opcionales).
-- `Partido` con `DatosPartido`: todos los campos opcionales; equipos y árbitros distintos cuando ambos están informados.
-- `Clip`: identidad UUID, ruta y nombre originales, ruta y nombre actuales, huella SHA-256 validada, estados, partido opcional y fechas de creación y modificación. La fecha se recibe como parámetro para que las pruebas sean deterministas.
-
-Pruebas en `tests/RefAnalysis.Tests/Dominio/`: `ClipTests`, `PartidoTests` y `CatalogoTests`.
-
-**No incluido todavía:** EF Core, DbContext, migraciones, etiquetas, atributos, plantillas, reproductor e importación/exportación.
-
-## Verificación
-
-- Fase 0: compilación y prueba de plantilla correctas, según comunicó el usuario.
-- Incremento 1: **no verificado**. El código se escribió en un entorno sin SDK de .NET y sin acceso a NuGet, así que no se ha compilado ni ejecutado. Pendiente:
-
-```powershell
-dotnet build RefAnalysis.sln
-dotnet test RefAnalysis.sln
-```
-
-## GitHub
-
-Repositorio: https://github.com/pelayo-ar/ref-analysis
-
-HEAD remoto observado al preparar este incremento: `019e96a doc: promts y documentacion preparada para la IA`. El HEAD anterior anotado en la versión 0.1 de este documento (`ec99183`) no aparece en el clon superficial que se usó para la revisión.
-
-Rama de trabajo propuesta para este incremento: `feature/dominio-core`.
+- Microsoft.EntityFrameworkCore.Design se copia en la carpeta de salida de App porque está referenciado directamente. Para la fase 8, junto con la publicación.
+- Filtro de elementos desactivados en selectores de nuevos registros: se implementa con partidos y clips (fase 4).
+- Interfaz de Árbitro: formulario con apellidos y selectores de federación y categoría.
 
 ## Próximo paso
 
-1. Compilar y ejecutar pruebas en Windows. Si falla algo, se corrige antes de avanzar.
-2. Aclarar qué son los «cambios de árbitro opcionales» (ADR-015).
-3. Incremento 2 de la fase 2: EF Core con SQLite, DbContext, configuraciones, migración inicial e inicialización de la base de datos en `%LOCALAPPDATA%\RefAnalysis`. Requiere aprobar los paquetes `Microsoft.EntityFrameworkCore.Sqlite` y, si procede, la herramienta `dotnet-ef`.
+1. Confirmar pruebas manuales de 3.1 y hacer el commit.
+2. Aprobar o corregir las decisiones de 3.2.
+3. Incremento 3.2: árbol de etiquetas editable.
